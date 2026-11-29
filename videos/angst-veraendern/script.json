@@ -1,0 +1,41 @@
+{
+  "title": "Vielleicht ist nicht dein Geld das Problem …",
+  "theme": "mono",
+  "captions": false,
+  "voiceover": false,
+  "background_music": false,
+  "series": "Millionärs Edition",
+  "nr": 7,
+  "tagline": "Angst kostet mehr als Geld.",
+  "wpm": 165,
+  "lead_in": 0.3,
+  "end_card": { "icon": "€", "dur": 2.0 },
+  "segments": [
+    { "id": "hook", "scene": "hook", "section": "HOOK",
+      "kicker": { "small": "Nicht dein Geld ist das Problem", "big": "Sondern deine Angst.", "at": "w:sondern" },
+      "text": "Vielleicht wirst du nie finanziell frei. Nicht, weil du zu wenig Geld hast. Sondern weil du Angst hast, dein Leben zu verändern.",
+      "sfx": [["start", "riser_short"], ["w:nicht", "tick"], ["w:angst", "impact"]] },
+
+    { "id": "job", "scene": "job", "section": "HAUPTTEIL",
+      "text": "Du bleibst in einem Job, den du hasst. Weil er sicher ist.",
+      "sfx": [["start", "tick"], ["w:sicher", "stamp"]] },
+
+    { "id": "dreams", "scene": "dreams", "section": "HAUPTTEIL",
+      "text": "Du gibst deine Träume auf. Weil andere sagen, sie sind unrealistisch.",
+      "sfx": [["w:träume", "chime"], ["w:unrealistisch", "buzz"]] },
+
+    { "id": "wait", "scene": "wait", "section": "HAUPTTEIL",
+      "text": "Und während du auf den perfekten Moment wartest, vergehen deine besten Jahre.",
+      "sfx": [["start", "heartbeat"], ["w:jahre", "hit"]] },
+
+    { "id": "money", "scene": "money", "section": "WENDEPUNKT",
+      "chip": "Denk daran",
+      "text": "Denk daran: Geld kannst du immer wieder verdienen.",
+      "sfx": [["w:geld", "coin"]] },
+
+    { "id": "end", "scene": "end", "section": "ABSCHLUSS",
+      "kicker": { "small": "Aber die Zeit, die du aus Angst verlierst", "big": "bekommst du nie<br>zurück." , "at": "w:bekommst" },
+      "text": "Aber die Zeit, die du aus Angst verloren hast, bekommst du nie zurück.", "hold": 0.8,
+      "sfx": [["start", "tick"], ["w:nie", "hit"]] }
+  ]
+}
