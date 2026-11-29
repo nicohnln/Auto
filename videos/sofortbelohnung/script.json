@@ -1,0 +1,36 @@
+{
+  "title": "Der psychologische Trick, der dich davon abhält, reich zu werden",
+  "theme": "mono",
+  "captions": false,
+  "voiceover": false,
+  "background_music": false,
+  "series": "Millionärs Edition",
+  "nr": 11,
+  "tagline": "Nicht jedem Impuls gehorchen.",
+  "wpm": 180,
+  "lead_in": 0.3,
+  "end_card": { "icon": "€", "dur": 2.0 },
+  "segments": [
+    { "id": "hook", "scene": "hook", "section": "HOOK",
+      "text": "Es gibt einen psychologischen Trick, mit dem dein Gehirn dich unbewusst davon abhält, reich zu werden.",
+      "sfx": [["start", "riser_short"], ["w:gehirn", "glitch"], ["w:reich", "impact"]] },
+
+    { "id": "reward", "scene": "reward", "section": "SPANNUNG",
+      "text": "Dein Gehirn liebt Belohnungen. Und genau deshalb kaufst du Dinge, die dich für zehn Minuten glücklich machen. Aber dich langfristig zurückwerfen.",
+      "sfx": [["w:belohnungen", "chime"], ["w:kaufst", "pop"], ["w:zehn", "tick"], ["w:zurückwerfen", "buzz"]] },
+
+    { "id": "twist", "scene": "twist", "section": "PSYCHOLOGISCHER TWIST",
+      "chip": "Sofortbelohnung",
+      "text": "Psychologen nennen das Sofortbelohnung. Dein Gehirn bewertet das Glück, das du jetzt bekommen kannst, oft stärker als den Erfolg, den du erst in fünf Jahren erreichst.",
+      "sfx": [["start", "tick"], ["w:jetzt", "impact"], ["w:fünf", "pop"]] },
+
+    { "id": "trade", "scene": "trade", "section": "AUFLÖSUNG",
+      "text": "Und hier ist das Gefährliche: Du bemerkst nicht einmal, dass du deine Zukunft immer wieder gegen ein kurzes Glück eintauschst.",
+      "sfx": [["start", "heartbeat"], ["w:zukunft", "whoosh"], ["w:eintauschst", "hit"]] },
+
+    { "id": "final", "scene": "final", "section": "LETZTER SATZ",
+      "kicker": { "small": "Reiche sind nicht disziplinierter", "big": "Sie gehorchen nicht<br>jedem Impuls.", "at": "w:aber" },
+      "text": "Reiche Menschen sind nicht automatisch disziplinierter. Aber sie lernen, nicht jedem Impuls zu gehorchen.", "hold": 1.0,
+      "sfx": [["start", "riser_short"], ["w:impuls", "stamp"]] }
+  ]
+}
