@@ -1,0 +1,41 @@
+{
+  "title": "Warum manche trotz gutem Gehalt niemals reich werden",
+  "theme": "mono",
+  "captions": false,
+  "voiceover": false,
+  "background_music": false,
+  "series": "Millionärs Edition",
+  "nr": 9,
+  "tagline": "Verdien Freiheit, nicht nur Alltag.",
+  "wpm": 165,
+  "lead_in": 0.3,
+  "end_card": { "icon": "€", "dur": 2.0 },
+  "segments": [
+    { "id": "hook", "scene": "hook", "section": "HOOK",
+      "text": "Es gibt einen Grund, warum manche trotz gutem Gehalt nie reich werden. Und das Verrückte: Sie merken es nicht einmal.",
+      "sfx": [["start", "riser_short"], ["w:nie", "impact"], ["w:merken", "glitch"]] },
+
+    { "id": "steps", "scene": "steps", "section": "HAUPTTEIL",
+      "text": "Mehr Gehalt? Besseres Auto. Noch mehr Gehalt? Teurere Wohnung.",
+      "sfx": [["w:mehr", "coin"], ["w:auto", "pop"], ["w:noch", "coin"], ["w:wohnung", "pop"]] },
+
+    { "id": "zero", "scene": "zero", "section": "HAUPTTEIL",
+      "counter": { "label": "Am Monatsende", "from": "…", "to": "0 €", "at": "w:nichts" },
+      "text": "Und am Monatsende ist wieder nichts übrig.",
+      "sfx": [["w:nichts", "buzz"]] },
+
+    { "id": "point", "scene": "point", "section": "WENDEPUNKT",
+      "chip": "Der Grund",
+      "text": "Der Grund: Ihr Lebensstandard wächst schneller als ihr Vermögen.",
+      "sfx": [["start", "tick"], ["w:schneller", "whoosh"], ["w:vermögen", "hit"]] },
+
+    { "id": "others", "scene": "others", "section": "WENDEPUNKT",
+      "text": "Andere bauen sich mit jedem Gehaltssprung Freiheit auf. Sie kaufen sich nur einen teureren Alltag.",
+      "sfx": [["w:freiheit", "chime"], ["w:sie", "whoosh"], ["w:alltag", "buzz"]] },
+
+    { "id": "end", "scene": "end", "section": "ABSCHLUSS",
+      "kicker": { "small": "Mal ehrlich", "big": "Frei werden –<br>oder teurer leben?", "at": "w:verdienst" },
+      "text": "Also mal ehrlich: Verdienst du Geld, um frei zu werden? Oder nur für ein teureres Leben?", "hold": 0.8,
+      "sfx": [["start", "riser_short"], ["w:frei", "chime"], ["w:leben", "hit"]] }
+  ]
+}
