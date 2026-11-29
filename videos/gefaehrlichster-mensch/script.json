@@ -1,0 +1,36 @@
+{
+  "title": "Der gefährlichste Mensch ist nicht der mit Geld",
+  "theme": "mono",
+  "captions": false,
+  "voiceover": false,
+  "background_music": false,
+  "series": "Millionärs Edition",
+  "nr": 8,
+  "tagline": "Leb nicht für die Meinung anderer.",
+  "wpm": 165,
+  "lead_in": 0.3,
+  "end_card": { "icon": "€", "dur": 2.0 },
+  "segments": [
+    { "id": "hook", "scene": "hook", "section": "HOOK",
+      "kicker": { "small": "Der gefährlichste Mensch", "big": "muss niemandem mehr<br>etwas beweisen.", "at": "w:sondern" },
+      "text": "Der gefährlichste Mensch ist nicht der mit dem meisten Geld. Sondern der, der niemandem mehr etwas beweisen muss.",
+      "sfx": [["start", "riser_short"], ["w:nicht", "glitch"], ["w:beweisen", "impact"]] },
+
+    { "id": "items", "scene": "items", "section": "HAUPTTEIL",
+      "text": "Er braucht kein teures Auto, um Eindruck zu machen. Keine Designerklamotten, um sich wertvoll zu fühlen. Und keine Anerkennung von Fremden.",
+      "sfx": [["w:auto", "pop"], ["w:designerklamotten", "pop"], ["w:anerkennung", "pop"]] },
+
+    { "id": "others", "scene": "others", "section": "HAUPTTEIL",
+      "text": "Während andere alle beeindrucken wollen, baut er still sein eigenes Leben auf.",
+      "sfx": [["start", "tick"], ["w:baut", "stamp"]] },
+
+    { "id": "three", "scene": "three", "section": "WENDEPUNKT",
+      "text": "Er vergleicht sich nicht. Er prahlt nicht. Er sucht keine Bestätigung.",
+      "sfx": [["w:vergleicht", "hit"], ["w:prahlt", "hit"], ["w:sucht", "hit"]] },
+
+    { "id": "end", "scene": "end", "section": "ABSCHLUSS",
+      "kicker": { "small": "Wahrer Reichtum beginnt, wenn du", "big": "nicht mehr für die<br>Meinung anderer lebst.", "at": "w:wenn" },
+      "text": "Denn wahrer Reichtum beginnt, wenn du nicht mehr für die Meinung anderer lebst.", "hold": 0.8,
+      "sfx": [["start", "riser_short"], ["w:lebst", "hit"]] }
+  ]
+}
