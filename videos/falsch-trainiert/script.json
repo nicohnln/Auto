@@ -1,0 +1,37 @@
+{
+  "title": "Der unsichtbare Grund, warum du finanziell nicht weiterkommst",
+  "theme": "mono",
+  "captions": false,
+  "voiceover": false,
+  "background_music": false,
+  "series": "Millionärs Edition",
+  "nr": 10,
+  "tagline": "Nicht härter arbeiten. Anders denken.",
+  "wpm": 180,
+  "lead_in": 0.3,
+  "end_card": { "icon": "€", "dur": 2.0 },
+  "segments": [
+    { "id": "hook", "scene": "hook", "section": "HOOK",
+      "kicker": { "small": "Nicht zu wenig verdient", "big": "Sondern falsch<br>trainiert.", "at": "w:sondern" },
+      "text": "Vielleicht bist du nicht arm, weil du zu wenig verdienst. Sondern weil du dein ganzes Leben auf die falschen Dinge trainiert wurdest.",
+      "sfx": [["start", "riser_short"], ["w:sondern", "glitch"], ["w:trainiert", "impact"]] },
+
+    { "id": "loop", "scene": "loop", "section": "SPANNUNG",
+      "text": "Du lernst, pünktlich aufzustehen. Hart zu arbeiten. Rechnungen zu bezahlen. Und am Monatsende wieder von vorne anzufangen.",
+      "sfx": [["w:pünktlich", "tick"], ["w:hart", "pop"], ["w:rechnungen", "pop"], ["w:vorne", "whoosh"]] },
+
+    { "id": "twist", "scene": "twist", "section": "TWIST",
+      "chip": "Was dir niemand beibringt",
+      "text": "Aber niemand bringt dir bei, wie du Geld für dich arbeiten lässt. Wie du Vermögen aufbaust. Oder warum manche ihre Zeit nicht gegen Geld tauschen wollen.",
+      "sfx": [["start", "tick"], ["w:geld", "chime"], ["w:vermögen", "chime"], ["w:zeit", "chime"]] },
+
+    { "id": "payoff", "scene": "payoff", "section": "EMOTIONALER PAYOFF",
+      "text": "Und irgendwann merkst du: Du hast dein ganzes Leben damit verbracht, Geld zu verdienen. Aber nie gelernt, finanziell frei zu werden.",
+      "sfx": [["start", "heartbeat"], ["w:nie", "hit"]] },
+
+    { "id": "final", "scene": "final", "section": "LETZTER EINBLENDER",
+      "kicker": { "small": "Nicht härter arbeiten", "big": "Sondern anders<br>denken." },
+      "text": "Vielleicht solltest du nicht härter arbeiten. Sondern anders denken.", "hold": 1.0,
+      "sfx": [["start", "riser_short"], ["w:anders", "ding"]] }
+  ]
+}
