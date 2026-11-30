@@ -1,0 +1,32 @@
+{
+  "title": "Du wirst manipuliert, ohne es zu merken",
+  "theme": "mono",
+  "captions": false,
+  "voiceover": false,
+  "background_music": false,
+  "series": "Millionärs Edition",
+  "nr": 12,
+  "tagline": "Wünsch dir, was du willst – nicht, was sie wollen.",
+  "wpm": 175,
+  "lead_in": 0.3,
+  "end_card": { "icon": "€", "dur": 2.0 },
+  "segments": [
+    { "id": "hook", "scene": "hook", "section": "HOOK",
+      "text": "Was, wenn die meisten deiner Wünsche gar nicht deine eigenen sind? Denk mal darüber nach.",
+      "sfx": [["start", "riser_short"], ["w:eigenen", "glitch"], ["w:denk", "tick"]] },
+
+    { "id": "wants", "scene": "wants", "section": "HAUPTTEIL",
+      "text": "Du willst das neue Auto, weil andere es fahren. Teure Kleidung, weil andere dich dafür bewundern. Und Erfolg, weil du Angst hast, weniger wert zu sein.",
+      "sfx": [["w:auto", "pop"], ["w:kleidung", "pop"], ["w:erfolg", "pop"], ["w:weniger", "buzz"]] },
+
+    { "id": "crazy", "scene": "crazy", "section": "WENDEPUNKT",
+      "chip": "Das Verrückte",
+      "text": "Aber hier kommt das Verrückte: Du kaufst Dinge, um Menschen zu beeindrucken, deren Meinung du gar nicht brauchst.",
+      "sfx": [["start", "tick"], ["w:kaufst", "coin"], ["w:brauchst", "hit"]] },
+
+    { "id": "end", "scene": "end", "section": "ABSCHLUSS",
+      "kicker": { "small": "Während du es allen beweist", "big": "verdient jemand<br>anderes daran.", "at": "w:verdient" },
+      "text": "Und während du allen zeigst, wie erfolgreich du bist, verdient jemand anderes Geld daran, dass du es beweisen willst.", "hold": 1.0,
+      "sfx": [["start", "heartbeat"], ["w:verdient", "impact"], ["w:geld", "coin"]] }
+  ]
+}
