@@ -91,16 +91,18 @@ Die Frage, die hängen bleibt.
 
 ## 3. Workflow für ein neues Video
 
-1. Ordner `videos/<slug>/`. Die Nummer (`nr`) ist die nächste freie Seriennummer (bisher: 1 Geld, 2 Verschwunden, 3 Roboter-Jobs, 4 Roboter-Kontrolle, 5 Todeszeitpunkt, 6 Bewusstsein, 7 Russland-Gas, 8 Erde stoppt, 9 Regen). Eigene Reihe **„Millionärs Edition“** (`"series": "Millionärs Edition"`): 1 Entscheidung (`millionaer-entscheidung`), 2 Denkfehler (`denkfehler-arm`), 3 Umfeld (`umfeld-millionaere`), 4 Ärmster im Raum (`aermster-im-raum`), 5 Freunde lachen (`freunde-auslachen`), 6 Zeit kaufen (`zeit-kaufen`), 7 Angst (`angst-veraendern`), 8 Gefährlichster Mensch (`gefaehrlichster-mensch`), 9 Lebensstandard (`lebensstandard`), 10 Falsch trainiert (`falsch-trainiert`), 11 Sofortbelohnung (`sofortbelohnung`), 12 Manipuliert (`manipuliert`), 13 Morgen anfangen (`morgen-anfangen`).
+1. Ordner `videos/<slug>/`. Die Nummer (`nr`) ist die nächste freie Seriennummer (bisher: 1 Geld, 2 Verschwunden, 3 Roboter-Jobs, 4 Roboter-Kontrolle, 5 Todeszeitpunkt, 6 Bewusstsein, 7 Russland-Gas, 8 Erde stoppt, 9 Regen). Eigene Reihe **„Millionärs Edition“** (`"series": "Millionärs Edition"`): 1 Entscheidung (`millionaer-entscheidung`), 2 Denkfehler (`denkfehler-arm`), 3 Umfeld (`umfeld-millionaere`), 4 Ärmster im Raum (`aermster-im-raum`), 5 Freunde lachen (`freunde-auslachen`), 6 Zeit kaufen (`zeit-kaufen`), 7 Angst (`angst-veraendern`), 8 Gefährlichster Mensch (`gefaehrlichster-mensch`), 9 Lebensstandard (`lebensstandard`), 10 Falsch trainiert (`falsch-trainiert`), 11 Sofortbelohnung (`sofortbelohnung`), 12 Manipuliert (`manipuliert`), 13 Morgen anfangen (`morgen-anfangen`), 14 Ausreden (`ausreden`).
 2. `script.json` (Vorlage: `videos/regen-1000/script.json`):
    - Kopf: `"theme": "mono"`, `"captions": false`, `"series"`, `"nr"`, `"tagline"`, `"tts": "orpheus"`, `"voice": "thomas"`, `end_card: {icon, dur}`
    - **Vorerst Kurzformat (Wunsch des Creators vom 29.11.2026, für mehr Watchtime bis die Community steht):** 5–7 Segmente, ~70–90 Wörter, ca. 25–35 s inklusive Endkarte (`end_card.dur` 2.0). Längere Roh-Skripte entsprechend kürzen und das sagen.
+   - **Schnelle Schnitte (Wunsch vom 01.12.2026):** ein Satz = eine Szene (ca. 2–4 s, 8–10 Segmente), Einblendungen nur 0,15–0,2 s (`const IN=0.18; fin(t,a)`, siehe `videos/ausreden/scenes.js`), kein langes Einfaden. Erstes Bild ab t = 0 mit Text.
    - Früheres Langformat (nur auf Wunsch): 9–12 Segmente, ~150–170 Wörter, ≤ 70 s
    - Pro Segment: `section` (siehe 2c), `scene`, `text`, `say`, optional `chip` (Pille), `counter` (`label`, `from`, `to`, `fmt`: int/pct/eur/eur0 (ganze Euro mit €)/m1, `at`: span|w:wort, `sub`), `kicker`, `sfx`, `music: [pad, bass, arp, kick]`
 3. `scenes.js`: eine Funktion pro Szene `(t, d, S, h) => SVG`.
    - Bildbereich y ≈ 420–1250, Kicker oben bei y ≈ 300, unten ~450 px frei für die TikTok-Oberfläche.
    - Pro Szene eine klare Hauptsache in der Mitte, viel Schwarz drumherum.
    - Jede Szene muss ab t = 0,1 s sichtbaren Inhalt haben.
+   - Eigene Helfer in scenes.js dürfen nicht wie Globals aus lib.js/player.html heißen (z. B. `moon`, `phone`, `globe`, `bubble`): sonst „Identifier has already been declared“. Präfix `s…` nutzen.
    - Helfer: `h.wt('wort')` (Zeitpunkt eines Wortes), `h.p(t,a,b)` (Fortschritt), `E.out`/`E.outBack`/`E.inOut` (Easing), `G()` (Gruppe), `MT()`/`MCAPS()` (Text).
 4. Bauen: `bash .claude/skills/tiktok-was-waere-wenn/engine/build.sh videos/<slug>`. Das umfasst Stimme, Mix, Rendern, Muxen und Transkript.
 5. Kontrolle:
