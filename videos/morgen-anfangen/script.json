@@ -1,0 +1,40 @@
+{
+  "title": "Du willst ein anderes Leben?",
+  "theme": "mono",
+  "captions": false,
+  "voiceover": false,
+  "background_music": false,
+  "series": "Millionärs Edition",
+  "nr": 13,
+  "tagline": "Heute. Auch ohne Lust.",
+  "wpm": 175,
+  "lead_in": 0.3,
+  "end_card": { "icon": "€", "dur": 2.0 },
+  "segments": [
+    { "id": "hook", "scene": "hook", "section": "HOOK",
+      "text": "Du willst ein anderes Leben? Mehr Geld. Mehr Freiheit. Mehr Möglichkeiten.",
+      "sfx": [["start", "riser_short"], ["w:geld", "pop"], ["w:freiheit", "pop"], ["w:möglichkeiten", "chime"]] },
+
+    { "id": "promise", "scene": "promise", "section": "HAUPTTEIL",
+      "text": "Aber jeden Abend versprichst du dir: Morgen fange ich an. Und morgen passiert genau dasselbe.",
+      "sfx": [["w:morgen", "tick"], ["w:dasselbe", "glitch"]] },
+
+    { "id": "scroll", "scene": "scroll", "section": "HAUPTTEIL",
+      "text": "Du scrollst. Du träumst. Du verschiebst deine Ziele.",
+      "sfx": [["w:scrollst", "pop"], ["w:träumst", "pop"], ["w:verschiebst", "whoosh"]] },
+
+    { "id": "others", "scene": "others", "section": "HAUPTTEIL",
+      "text": "Während andere an sich arbeiten, wartest du auf den perfekten Moment.",
+      "sfx": [["w:arbeiten", "stamp"], ["w:wartest", "tick"]] },
+
+    { "id": "truth", "scene": "truth", "section": "WENDEPUNKT",
+      "chip": "Die Wahrheit",
+      "text": "Aber hier ist die Wahrheit: Niemand kommt, um dein Leben für dich zu verändern.",
+      "sfx": [["start", "tick"], ["w:niemand", "impact"]] },
+
+    { "id": "end", "scene": "end", "section": "ABSCHLUSS",
+      "kicker": { "small": "Deine Zukunft entscheidet", "big": "was du heute tust –<br>auch ohne Lust.", "at": "w:sondern" },
+      "text": "Deine Zukunft entscheidet sich nicht durch deine Wünsche. Sondern durch das, was du heute tust, obwohl du keine Lust hast.", "hold": 1.0,
+      "sfx": [["w:sondern", "riser_short"], ["w:heute", "stamp"], ["w:lust", "hit"]] }
+  ]
+}
