@@ -775,9 +775,16 @@ $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(CODE.value); note('In die Zwischenablage kopiert.'); }
   catch (e) { CODE.focus(); CODE.select(); note('Text markiert: mit Strg+C kopieren.'); }
 });
-$('dl').addEventListener('click', () => {
+let DL = null;
+if (window.claude?.use) window.claude.use('downloads').then(d => { DL = d; }).catch(() => {});
+$('dl').addEventListener('click', async () => {
+  const o = read(), name = (asc(o.prog || 'schleifen').replace(/[^\w-]/g, '_') || 'schleifen') + '.' + POST[o.ctrl].ext;
+  if (DL) {
+    try { await DL.save({ filename: name, data: CODE.value.replace(/\n/g, '\r\n') + '\r\n' }); note(name + ' gespeichert.'); }
+    catch (e) { note('Speichern abgebrochen. Alternativ Kopieren nutzen.'); }
+    return;
+  }
   try {
-    const o = read(), name = (asc(o.prog || 'schleifen').replace(/[^\w-]/g, '_') || 'schleifen') + '.' + POST[o.ctrl].ext;
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([CODE.value.replace(/\n/g, '\r\n') + '\r\n'], { type: 'text/plain' })); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); note('Download gestartet: ' + name + ' (falls blockiert: Kopieren nutzen)');
   } catch (e) { note('Download hier nicht möglich, bitte Kopieren nutzen.'); }
