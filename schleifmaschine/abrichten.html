@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abricht-Simulation Studer Favorit</title>
+<meta name="claude:search" content="Ein Rechner und eine Simulation zum Abrichten der Schleifscheibe einer Studer Favorit CNC mit stehendem Diamanten. Man gibt Scheibe, Diamant, Abrichtbetrag, Hübe, Überdeckungsgrad und Kantenprofil ein und sieht, wie der Diamant das verschlissene Scheibenprofil ausrichtet und wie rau die Scheibenoberfläche danach ist. Ausgabe als Einrichteblatt für das Abricht-Pictogramm und als Fanuc-Unterprogramm O9000.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mut:light-dark(#5a6670,#93a3ad);
+--pan:light-dark(#e3ecf0,#182730);--line:light-dark(#c9d6dc,#2a3d48);--red:light-dark(#e3120b,#ff5a4f);
+--sl:light-dark(#2e6f8e,#5fb0d6);--whl:light-dark(#8a8f94,#6f767c);--ok:light-dark(#1d7a46,#4cc483);--warn:light-dark(#a86400,#f0a93b);
+--field:light-dark(#ffffff,#0c1418);--codebg:light-dark(#f6f9fa,#0b1216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{border-bottom:1px solid var(--line);padding:14px 20px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+header .tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter,sans-serif;padding:3px 9px;margin-right:4px;vertical-align:middle}
+h1{font:600 clamp(28px,4vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:0}
+header p{margin:0;color:var(--mut);font-size:15px;max-width:75ch}
+header a{color:var(--sl);font-size:15px;margin-left:auto}
+.app{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);max-width:1600px;margin:0 auto}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+#f{padding:12px 16px 40px;border-right:1px solid var(--line)}
+@media(min-width:901px){#f{position:sticky;top:0;max-height:100vh;overflow-y:auto}}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 8px}
+fieldset:first-of-type{border-top:0}
+legend{font:600 18px/1.2 "Source Serif 4",Georgia,serif;padding:0 0 6px;color:var(--sl)}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mut)}
+label.w{grid-column:1/-1}
+label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:44px;grid-column:1/-1}
+label.ck input{width:20px;height:20px;accent-color:var(--sl)}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input[type=number],input[type=text],select{font-size:16px;padding:8px 9px;min-height:42px;background:var(--field);border:1px solid var(--line);border-radius:4px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--sl);outline-offset:1px}
+.u{color:var(--mut);font-size:12px}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+#f[data-tool=single] .fl,#f[data-tool=fliese] .sg{display:none}
+.work{padding:12px 20px 40px;display:flex;flex-direction:column;gap:18px}
+.views{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media(max-width:700px){.views{grid-template-columns:minmax(0,1fr)}}
+.view{background:var(--pan);border-radius:6px;padding:8px 10px 10px}
+.view h3{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--mut)}
+canvas{display:block;width:100%;height:280px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-size:15px}
+button.pri{background:var(--sl);border-color:var(--sl);color:#fff;font-weight:600}
+button:hover{border-color:var(--sl)}
+.ctl select{width:auto;min-height:44px}
+#scrub{flex:1 1 200px;accent-color:var(--red);min-height:44px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 16px;font-size:14px;margin-top:6px}
+.read b{font-variant-numeric:tabular-nums;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border-top:3px solid var(--ink);padding-top:6px}
+.stat span{display:block;font-size:13px;color:var(--mut)}
+.stat b{font:600 24px/1.15 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
+.stat.bad{border-color:var(--red)}.stat.bad b{color:var(--red)}
+h2{font:600 22px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 8px}
+ul.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+ul.chk li{padding:6px 10px 6px 12px;border-left:4px solid var(--line);font-size:15px;background:var(--pan);border-radius:0 4px 4px 0}
+ul.chk li.err{border-color:var(--red)}ul.chk li.err b{color:var(--red)}
+ul.chk li.warn{border-color:var(--warn)}ul.chk li.warn b{color:var(--warn)}
+ul.chk li.ok{border-color:var(--ok)}ul.chk li.ok b{color:var(--ok)}
+ul.chk li.info{border-color:var(--sl)}
+.ud{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px}
+.ud .tr{position:relative;height:26px;border-radius:4px;background:linear-gradient(90deg,var(--red) 0 8%,var(--warn) 8% 15%,var(--ok) 15% 55%,var(--warn) 55% 80%,var(--red) 80%)}
+.ud .mk{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--ink);border-radius:2px}
+.ud .lb{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;grid-column:2}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px 12px;max-width:520px}
+.card table{width:100%;border-collapse:collapse;font-size:14px}
+.card td{padding:3px 0;border-top:1px solid var(--line);vertical-align:top}
+.card td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;padding-left:8px}
+textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monospace;background:var(--codebg);border:1px solid var(--line);border-radius:4px;padding:10px;resize:vertical;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.msg{font-size:14px;color:var(--ok);min-height:1.4em}
+.safety{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="tab">FAVORIT</span> Abrichten</h1>
+  <p>Schleifscheibe mit stehendem Diamanten abrichten: Profil, Scheibenoberfläche und Unterprogramm O9000.</p>
+  <a href="index.html">Zum Schleifprogramm</a>
+</header>
+<main class="app">
+<form id="f" data-tool="single" autocomplete="off">
+  <fieldset>
+    <legend>Schleifscheibe</legend>
+    <div class="g">
+      <label>Ø aktuell <span class="u">mm</span><input type="number" id="D" value="500" step="0.1"></label>
+      <label>Mindest-Ø <span class="u">mm (Etikett / Handbuch)</span><input type="number" id="Dmin" value="400" step="1"></label>
+      <label>Breite B <span class="u">mm</span><input type="number" id="B" value="63" step="1"></label>
+      <label>Drehzahl n <span class="u">1/min</span><input type="number" id="n" value="1900" step="10"></label>
+      <label>max. vc lt. Etikett <span class="u">m/s</span><input type="number" id="vmax" value="50" step="1"></label>
+      <label>max. Spindeldrehzahl <span class="u">1/min</span><input type="number" id="nmax" value="3200" step="50"></label>
+      <label class="w">Verschleiß / Rundlauffehler vor dem Abrichten <span class="u">mm radial (beim Neuaufspannen Rundlauf messen)</span><input type="number" id="wear" value="0.04" step="0.005"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Abrichtwerkzeug</legend>
+    <div class="g">
+      <label class="w">Werkzeug
+        <select id="tool"><option value="single">Einkorndiamant</option><option value="fliese">Vielkorndiamant / Fliese</option></select></label>
+      <label class="sg">Spitzenradius rd <span class="u">mm</span><input type="number" id="rd" value="0.3" step="0.05"></label>
+      <label class="fl">Wirksame Breite bd <span class="u">mm</span><input type="number" id="bdF" value="0.8" step="0.1"></label>
+      <label>Überlauf je Seite <span class="u">mm</span><input type="number" id="ov" value="3" step="0.5"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Abrichtstrategie</legend>
+    <div class="g">
+      <label>Abrichtbetrag Schruppen <span class="u">mm radial / Hub</span><input type="number" id="aR" value="0.02" step="0.005"></label>
+      <label>Hübe Schruppen <span class="u">Anzahl</span><input type="number" id="nR" value="3" step="1" min="0"></label>
+      <label>Abrichtbetrag Schlichten <span class="u">mm radial / Hub</span><input type="number" id="aF" value="0.005" step="0.001"></label>
+      <label>Hübe Schlichten <span class="u">Anzahl</span><input type="number" id="nF" value="2" step="1" min="0"></label>
+      <label>Überdeckung Ud Schruppen <span class="u">bd / fad</span><input type="number" id="udR" value="3" step="0.5"></label>
+      <label>Überdeckung Ud Schlichten <span class="u">bd / fad</span><input type="number" id="udF" value="6" step="0.5"></label>
+      <label>Leerhübe ohne Zustellung <span class="u">Anzahl</span><input type="number" id="nS" value="1" step="1" min="0"></label>
+      <label>Zustellvorschub <span class="u">mm/min</span><input type="number" id="fInf" value="50" step="5"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Kantenprofil der Scheibe</legend>
+    <div class="g">
+      <label>Kante links (Z−B)
+        <select id="eL"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
+      <label>Größe links <span class="u">mm</span><input type="number" id="sL" value="1" step="0.1"></label>
+      <label>Kante rechts (Z0)
+        <select id="eR"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
+      <label>Größe rechts <span class="u">mm</span><input type="number" id="sR" value="1" step="0.1"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Einsatz und Ausgabe</legend>
+    <div class="g">
+      <label>Werkstücke je Abrichtung<input type="number" id="parts" value="20" step="1"></label>
+      <label>Unterprogramm-Nr.<input type="text" id="prog" value="9000" inputmode="numeric"></label>
+      <label>Abrichtnullpunkt<input type="text" id="wcs" value="G55"></label>
+      <label>Eilgang <span class="u">mm/min</span><input type="number" id="rapid" value="3000" step="100"></label>
+      <label class="ck"><input type="checkbox" id="macro"> Scheiben-Ø in Variable #500 nachführen</label>
+    </div>
+  </fieldset>
+  <p class="hint">Bezug im Unterprogramm: Z0 = rechte Scheibenkante am Diamanten, X0 = Scheibenumfang an der Diamantspitze (vor dem Abrichten), X im Durchmesser. Gilt für Korund- und SiC-Scheiben, nicht für CBN mit Abrichtrolle.</p>
+</form>
+
+<section class="work">
+  <div>
+    <div class="views">
+      <div class="view"><h3>Scheibenumfang von vorn, Diamant unten (radial überhöht)</h3><canvas id="c1"></canvas></div>
+      <div class="view"><h3 id="t2">Scheibenoberfläche nach dem letzten Hub</h3><canvas id="c2"></canvas></div>
+    </div>
+    <div class="ctl" style="margin-top:10px">
+      <button type="button" class="pri" id="play">▶ Abspielen</button>
+      <button type="button" id="toStart">Anfang</button>
+      <button type="button" id="toEnd">Ende</button>
+      <select id="speed" aria-label="Geschwindigkeit"><option value="auto">Auto (ca. 30 s)</option><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option><option value="100">100×</option></select>
+      <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Fortschritt">
+    </div>
+    <div class="read" id="read"></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div>
+    <h2>Überdeckungsgrad</h2>
+    <div class="ud" id="ud"></div>
+  </div>
+
+  <div><h2>Prüfung</h2><ul class="chk" id="checks"></ul></div>
+
+  <div>
+    <h2>Einrichteblatt Abricht-Pictogramm</h2>
+    <div class="ctl" style="margin-bottom:8px"><button type="button" id="copySheet">Einrichteblatt kopieren</button><span class="msg" id="msg1" role="status"></span></div>
+    <div class="card"><table id="sheet"></table></div>
+  </div>
+
+  <div>
+    <h2>Unterprogramm (Fanuc)</h2>
+    <p class="hint" style="margin:0 0 10px">Wird vom Schleifprogramm mit M98 P9000 aufgerufen. Abrichtnullpunkt und Scheibenkorrektur an der Maschine einrichten.</p>
+    <div class="ctl" style="margin-bottom:8px"><button type="button" class="pri" id="copy">Kopieren</button><button type="button" id="dl">Herunterladen</button><span class="msg" id="msg" role="status"></span></div>
+    <textarea id="code" spellcheck="false" readonly aria-label="Abricht-Unterprogramm"></textarea>
+  </div>
+  <p class="safety">Planungshilfe, kein Ersatz für das Studer-Handbuch. Diamant fest und unter 10 bis 15° geneigt einspannen, regelmäßig drehen, mit Kühlschmierstoff abrichten und die Umfangsgeschwindigkeit der Scheibe nie überschreiten.</p>
+</section>
+</main>
+
+<script>
+{
+const $ = i => document.getElementById(i), F = $('f');
+const KEY = 'schleifcam-abrichten-v1';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = v => { let s = (Math.round(v * 10000) / 10000).toFixed(4).replace(/0+$/, ''); if (s.endsWith('.')) s += '0'; if (s === '-0.0') s = '0.0'; return s; };
+const fmtF = v => v >= 10 ? String(Math.round(v)) : fmt(v);
+const de = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('de-DE', { maximumFractionDigits: d, minimumFractionDigits: 0 }) : '–';
+const tfmt = s => { s = Math.round(s); const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); };
+
+function read() { const o = {}; F.querySelectorAll('input,select').forEach(e => { o[e.id] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? parseFloat(e.value) : e.value.trim(); }); return o; }
+function save() { try { const o = {}; F.querySelectorAll('input,select').forEach(e => o[e.id] = e.type === 'checkbox' ? e.checked : e.value); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {} }
+
+/* ---------- Geometrie ---------- */
+// Kantenkontur: zusätzliche Tiefe c(z) am Rand, z von -B (links) bis 0 (rechts)
+function contour(o) {
+  const edge = (type, s, u) => { if (type === 'none' || !(s > 0)) return 0; u = Math.max(0, u);
+    if (u >= s) return 0; if (type === 'c') return s - u; const d = s - u; return s - Math.sqrt(Math.max(0, s * s - d * d)); };
+  return z => Math.max(edge(o.eL, o.sL, z + o.B), edge(o.eR, o.sR, -z));
+}
+// Diamantform: Höhe der Diamantflanke über der Spitze bei seitlichem Abstand dz
+function tipFn(o) {
+  if (o.tool === 'single') { const r = o.rd; return dz => Math.abs(dz) < r ? r - Math.sqrt(r * r - dz * dz) : 1e9; }
+  const h = o.bdF / 2, k = Math.tan(60 * Math.PI / 180); return dz => Math.abs(dz) <= h ? 0 : (Math.abs(dz) - h) * k;
+}
+// wirksame Breite: Einkorn abhängig vom Abrichtbetrag
+const bdOf = (o, a) => o.tool === 'single' ? 2 * Math.sqrt(Math.max(0, 2 * o.rd * a - a * a)) : o.bdF;
+// Anfangsprofil: Verschleiß (Tiefe in die Scheibe), Minimum 0, Kanten stärker verschlissen
+function wearFn(o) {
+  return z => { const u = (z + o.B) / o.B; const w = 0.45 + 0.3 * Math.sin(u * 9.1) * Math.cos(u * 3.7) + 0.25 * Math.sin(u * 23);
+    const e = Math.exp(-Math.min(u, 1 - u) * 12); return o.wear * Math.min(1, Math.max(0, 0.15 + 0.6 * w + 0.5 * e)); };
+}
+
+/* ---------- Plan: Hübe, Bahn, ISO ---------- */
+function plan(o) {
+  const C = contour(o), ns = o.n, passes = [];
+  for (let i = 0; i < o.nR; i++) passes.push({ a: o.aR, t: 'R', ud: o.udR });
+  for (let i = 0; i < o.nF; i++) passes.push({ a: o.aF, t: 'F', ud: o.udF });
+  for (let i = 0; i < o.nS; i++) passes.push({ a: 0, t: 'S', ud: o.udF });
+  const z1 = o.ov, z2 = -o.B - o.ov, edgeMax = Math.max(o.eL === 'none' ? 0 : o.sL, o.eR === 'none' ? 0 : o.sR);
+  const pts = (d, from, to) => { // Bahnpunkte entlang Kontur
+    const P = [], step = 0.25, dir = Math.sign(to - from), add = z => P.push({ z, t: d + C(z) });
+    const brk = new Set([from, to]);
+    if (edgeMax > 0) { for (let z = 0; z >= -Math.max(o.sR || 0, 0) - 1e-9; z -= step) brk.add(+z.toFixed(4)); for (let z = -o.B; z <= -o.B + Math.max(o.sL || 0, 0) + 1e-9; z += step) brk.add(+z.toFixed(4)); brk.add(0); brk.add(-o.B); }
+    [...brk].filter(z => dir < 0 ? z <= from && z >= to : z >= from && z <= to).sort((a, b) => dir < 0 ? b - a : a - b).forEach(add);
+    return P;
+  };
+  const moves = []; let d = 0, z = z1, T = 0;
+  const safe = edgeMax + o.wear + 0.5;
+  const push = (m) => { m.t0 = T; T += m.dur; moves.push(m); };
+  const startT = () => -(safe); // Diamant weit weg = negative Tiefe
+  push({ k: 'r', a: { z: z1, t: startT() }, b: { z: z1, t: startT() }, dur: 0 });
+  push({ k: 'f', a: { z: z1, t: startT() }, b: { z: z1, t: C(z1) - 0.0 }, f: o.fInf * 4, dur: safe / (o.fInf * 4) * 60, line: 'anfahren' });
+  passes.forEach((p, i) => {
+    d += p.a; const bd = bdOf(o, Math.max(p.a, o.aF || 0.005)), fad = bd / p.ud, vf = fad * ns;
+    p.bd = bd; p.fad = fad; p.vf = vf; p.d = d;
+    const to = z === z1 ? z2 : z1, P = pts(d, z, to);
+    push({ k: 'f', a: { z, t: d - p.a + C(z) }, b: { z, t: d + C(z) }, f: o.fInf, dur: p.a / o.fInf * 60, pass: i });
+    for (let j = 1; j < P.length; j++) { const A = P[j - 1], Bp = P[j]; const len = Math.hypot(Bp.z - A.z, Bp.t - A.t); push({ k: 'f', a: A, b: Bp, f: vf, dur: len / vf * 60, pass: i, cut: true }); }
+    z = to;
+  });
+  push({ k: 'r', a: { z, t: d + C(z) }, b: { z, t: -safe }, dur: (safe + d) / o.rapid * 60 });
+  return { passes, moves, T, depth: d };
+}
+
+function iso(o, P) {
+  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000', C = contour(o);
+  const X = t => fmt(-2 * t), st = { f: 0 };
+  const F = f => { if (st.f === f) return ''; st.f = f; return ' F' + fmtF(f); };
+  out.push('%', 'O' + num + ' (ABRICHTEN FAVORIT)');
+  out.push('(Abrichtnullpunkt ' + o.wcs + ': Z0 = rechte Scheibenkante, X0 = Umfang an Diamantspitze)');
+  out.push('(' + (o.tool === 'single' ? 'Einkorndiamant rd ' + fmt(o.rd) : 'Fliese bd ' + fmt(o.bdF)) + ', Scheibe D' + fmt(o.D) + ' B' + fmt(o.B) + ')');
+  out.push('G21 G18 G40 G98', o.wcs);
+  const safe = -(Math.max(o.eL === 'none' ? 0 : o.sL, o.eR === 'none' ? 0 : o.sR) + o.wear + 0.5);
+  out.push('G0 X' + X(safe) + ' Z' + fmt(o.ov));
+  out.push('M8');
+  out.push('G1 X' + X(C(o.ov)) + F(o.fInf * 4));
+  let z = o.ov, ph = '';
+  P.passes.forEach(p => {
+    if (p.t !== ph) { ph = p.t; out.push('(' + { R: 'Schrupp-Abrichten', F: 'Schlicht-Abrichten', S: 'Leerhuebe' }[ph] + ' Ud ' + de(p.ud, 1).replace(',', '.') + ' fad ' + fmt(p.fad) + ')'); }
+    if (p.a > 0) out.push('G1 U' + fmt(-2 * p.a) + F(o.fInf));
+    const to = z === o.ov ? -o.B - o.ov : o.ov;
+    const moves = P.moves.filter(m => m.pass === P.passes.indexOf(p) && m.cut);
+    moves.forEach(m => { const xs = X(m.b.t); out.push('G1 X' + xs + ' Z' + fmt(m.b.z) + F(Math.round(p.vf))); });
+    z = to;
+  });
+  out.push('G0 X' + X(safe));
+  out.push('M9');
+  out.push('(Scheiben-D nimmt um ' + fmt(2 * P.depth) + ' mm ab: Korrektur nachfuehren)');
+  if (o.macro) out.push('#500=#500-' + fmt(2 * P.depth));
+  out.push('M99', '%');
+  // doppelte Koordinaten entfernen (X/Z unverändert)
+  let lx = null, lz = null;
+  return out.map(l => {
+    const m = l.match(/^G1 X(\S+) Z(\S+)(.*)$/); if (!m) { if (/^G[01] U/.test(l) || /^G0 X/.test(l) || /^G1 X/.test(l)) { lx = null; } return l; }
+    let s = 'G1'; if (m[1] !== lx) s += ' X' + m[1]; if (m[2] !== lz) s += ' Z' + m[2]; lx = m[1]; lz = m[2]; return s === 'G1' && !m[3] ? null : s + m[3];
+  }).filter(l => l !== null).join('\n');
+}
+
+/* ---------- Prüfung ---------- */
+function validate(o, P) {
+  const L = [], add = (l, t) => L.push({ l, t });
+  const vc = Math.PI * o.D * o.n / 60000, Dn = o.D - 2 * P.depth, nC = vc * 60000 / (Math.PI * Dn);
+  if (vc > o.vmax) add('err', '<b>vc = ' + de(vc, 1) + ' m/s über dem Etikett (' + de(o.vmax, 0) + ' m/s).</b> Drehzahl senken auf höchstens ' + Math.floor(o.vmax * 60000 / (Math.PI * o.D)) + ' 1/min.');
+  else add('ok', '<b>vc = ' + de(vc, 2) + ' m/s</b> beim Abrichten, nach dem Abrichten bei gleicher Drehzahl ' + de(Math.PI * Dn * o.n / 60000, 2) + ' m/s.');
+  if (o.D <= o.Dmin) add('err', '<b>Scheibe hat den Mindest-Ø erreicht.</b> Scheibe wechseln.');
+  else if (Dn < o.Dmin) add('err', '<b>Nach dem Abrichten unter Mindest-Ø</b> (' + de(Dn, 2) + ' mm). Scheibe wechseln.');
+  if (nC > o.nmax) add('warn', '<b>Für gleiche vc wären ' + de(nC, 0) + ' 1/min nötig</b>, mehr als die Spindel kann (' + o.nmax + ').');
+  const p0 = P.passes.find(p => p.t === 'R') || P.passes[0], pf = P.passes.find(p => p.t === 'F');
+  for (const p of [p0, pf]) { if (!p) continue; const nm = p.t === 'R' ? 'Schruppen' : 'Schlichten';
+    if (p.ud < 1) add('err', '<b>Ud ' + nm + ' unter 1:</b> der Diamant lässt ungeschliffene Spiralstreifen stehen.');
+    else if (p.ud < 2) add('warn', '<b>Ud ' + nm + ' = ' + de(p.ud, 1) + '</b> sehr klein: offene, aggressive Scheibe, Gefahr von Abrichtgewinde auf dem Werkstück.');
+    else if (p.ud > 12) add('warn', '<b>Ud ' + nm + ' = ' + de(p.ud, 1) + '</b> sehr groß: Scheibe schleift stumpf, Brandgefahr, höhere Schleifkräfte.'); }
+  if (o.aR > 0.03) add('warn', '<b>Abrichtbetrag Schruppen ' + de(o.aR, 3) + ' mm</b> ist hoch. Richtwert 0,01 bis 0,03 mm, sonst Diamantverschleiß und Kornausbrüche.');
+  if (o.aF > 0.01) add('warn', '<b>Abrichtbetrag Schlichten ' + de(o.aF, 3) + ' mm</b> über 0,01 mm.');
+  if (o.nF + o.nS === 0) add('warn', '<b>Kein Schlicht- oder Leerhub:</b> die Scheibe bleibt so rau wie nach dem Schruppen.');
+  if (o.tool === 'single' && o.rd > 1) add('warn', '<b>Spitzenradius ' + de(o.rd) + ' mm</b>: Diamant ist stark abgenutzt, drehen oder tauschen.');
+  for (const [s, t, nm] of [[o.sL, o.eL, 'links'], [o.sR, o.eR, 'rechts']]) if (t !== 'none' && s > o.B / 3) add('warn', '<b>Kante ' + nm + '</b> größer als B/3.');
+  return L;
+}
+
+/* ---------- Simulation ---------- */
+const S = { o: null, P: null, e: null, n: 0, c: 0, z0: 0, i: 0, f: 0, T: 0, playing: false, last: null };
+function simReset() {
+  const o = S.o; S.n = Math.min(3000, Math.max(300, Math.round((o.B + 2 * o.ov) * 20))); S.z0 = -o.B - o.ov; S.c = (o.B + 2 * o.ov) / S.n;
+  const W = wearFn(o); S.e = new Float32Array(S.n); S.wheel = new Uint8Array(S.n);
+  for (let k = 0; k < S.n; k++) { const z = S.z0 + (k + .5) * S.c; S.wheel[k] = z >= -o.B && z <= 0 ? 1 : 0; S.e[k] = W(z); }
+  S.i = 0; S.f = 0; S.T = 0; S.last = null;
+}
+const tip = () => tipFn(S.o);
+function cutAt(z, t) {
+  const tf = tip(), o = S.o, reach = o.tool === 'single' ? o.rd : o.bdF / 2 + 1;
+  const k0 = Math.max(0, Math.floor((z - reach - S.z0) / S.c)), k1 = Math.min(S.n - 1, Math.floor((z + reach - S.z0) / S.c));
+  for (let k = k0; k <= k1; k++) { if (!S.wheel[k]) continue; const h = t - tf(S.z0 + (k + .5) * S.c - z); if (h > S.e[k]) S.e[k] = h; }
+}
+function apply(m, fa, fb) {
+  if (m.k !== 'f') return;
+  const n = Math.max(1, Math.ceil(Math.abs((m.b.z - m.a.z) * (fb - fa)) / (S.c / 2)));
+  for (let j = 1; j <= n; j++) { const f = fa + (fb - fa) * j / n; cutAt(m.a.z + (m.b.z - m.a.z) * f, m.a.t + (m.b.t - m.a.t) * f); }
+  if (m.cut) S.last = m.pass;
+}
+function advanceTo(T) {
+  const M = S.P.moves; if (T < S.T - 1e-9) simReset();
+  while (S.i < M.length) { const m = M[S.i], fe = m.dur > 0 ? Math.min(1, Math.max(0, (T - m.t0) / m.dur)) : (T >= m.t0 ? 1 : 0);
+    if (fe > S.f) apply(m, S.f, fe); if (fe >= 1) { S.i++; S.f = 0; } else { S.f = Math.max(S.f, fe); break; } }
+  S.T = Math.min(T, S.P.T);
+}
+function pos() { const M = S.P.moves, m = M[Math.min(S.i, M.length - 1)], f = S.i >= M.length ? 1 : S.f; return { z: m.a.z + (m.b.z - m.a.z) * f, t: m.a.t + (m.b.t - m.a.t) * f, m }; }
+
+/* ---------- Zeichnen ---------- */
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
+function prep(cv) { const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px Inter,sans-serif'; return { g, w, h }; }
+function draw() {
+  if (!S.P) return;
+  const o = S.o, K = { ink: css('--ink'), mut: css('--mut'), sl: css('--sl'), red: css('--red'), whl: css('--whl'), ok: css('--ok') }, p = pos(), C = contour(o);
+  let { g, w, h } = prep($('c1'));
+  const pad = 24, emax = o.wear + S.P.depth;
+  const top = -0.25 * emax - 0.01, bot = emax * 1.35 + 0.01;
+  const sx = (w - 2 * pad) / (o.B + 2 * o.ov), sy = (h - 2 * pad) / (bot - top);
+  const ZX = z => pad + (z - S.z0) * sx, EY = e => pad + (bot - e) * sy;
+  // Scheibe: Material von Umfang (e) nach oben
+  g.fillStyle = K.whl; g.beginPath(); let st = false;
+  for (let k = 0; k < S.n; k++) { if (!S.wheel[k]) continue; const z = S.z0 + k * S.c, y = Math.max(-5, Math.min(h + 5, EY(S.e[k]))); if (!st) { g.moveTo(ZX(z), -5); st = true; } g.lineTo(ZX(z), y); g.lineTo(ZX(z + S.c), y); }
+  g.lineTo(ZX(0), -5); g.closePath(); g.fill();
+  // Zielprofil
+  g.setLineDash([5, 4]); g.strokeStyle = K.sl; g.lineWidth = 1.5; g.beginPath();
+  for (let z = -o.B; z <= 0.0001; z += Math.max(S.c, 0.05)) { const y = Math.min(h, EY(S.P.depth + C(z))); z === -o.B ? g.moveTo(ZX(z), y) : g.lineTo(ZX(z), y); } g.stroke(); g.setLineDash([]);
+  g.strokeStyle = K.mut; g.lineWidth = 1; g.beginPath(); g.moveTo(ZX(S.z0), EY(0)); g.lineTo(ZX(-S.z0 - o.B), EY(0)); g.stroke();
+  g.fillStyle = K.mut; g.fillText('Ø vorher ' + fmt(o.D), w - 110, EY(0) + 14); g.fillStyle = K.sl; g.fillText('Ziel Ø ' + fmt(o.D - 2 * S.P.depth), 4, Math.min(h - 18, EY(S.P.depth) + 14));
+  g.fillStyle = K.mut; g.fillText('Z−' + de(o.B, 0), ZX(-o.B) - 12, h - 4); g.fillText('Z0', ZX(0) - 6, h - 4);
+  // Diamant
+  const dx = ZX(p.z), dy = EY(p.t);
+  g.fillStyle = p.m.cut ? K.red : K.ink; g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx - 9, Math.min(h + 20, dy + 26)); g.lineTo(dx + 9, Math.min(h + 20, dy + 26)); g.closePath(); g.fill();
+  if (dy > h) { g.fillStyle = K.ink; g.fillText('Diamant zurück', Math.min(w - 100, Math.max(4, dx - 40)), h - 18); }
+  // Mikroprofil
+  ({ g, w, h } = prep($('c2')));
+  const pi = S.last ?? (S.P.passes.length - 1), pp = S.P.passes[Math.max(0, pi)];
+  if (!pp) return readout(p);
+  $('t2').textContent = 'Scheibenoberfläche nach Hub ' + (pi + 1) + ' (' + { R: 'Schruppen', F: 'Schlichten', S: 'Leerhub' }[pp.t] + ')';
+  const tf = tipFn(o), fad = pp.fad, span = Math.max(4 * fad, (o.tool === 'single' ? 4 * o.rd : 2 * o.bdF)), N = 400, prof = [];
+  for (let i = 0; i <= N; i++) { const z = span * i / N; let best = 1e9; for (let k = Math.floor((z - span) / fad) - 2; k <= Math.ceil((z + span) / fad) + 2; k++) best = Math.min(best, tf(z - k * fad)); prof.push(Math.min(best, 1e3)); }
+  const rt = Math.max(...prof), H = Math.max(rt, 0.0005) * 2.2;
+  const PX = i => 16 + (w - 32) * i / N, PY = v => 30 + v / H * (h - 60);
+  g.fillStyle = K.whl; g.beginPath(); g.moveTo(PX(0), 0); prof.forEach((v, i) => g.lineTo(PX(i), PY(v))); g.lineTo(PX(N), 0); g.closePath(); g.fill();
+  g.fillStyle = K.ink; g.font = '600 14px Inter,sans-serif'; g.fillText('Wirkrautiefe theor. ' + de(rt * 1000, 2) + ' µm', 16, h - 26);
+  g.font = '12px Inter,sans-serif'; g.fillStyle = K.mut; g.fillText('fad = ' + de(fad, 3) + ' mm/U, Ud = ' + de(pp.ud, 1) + ', Ausschnitt ' + de(span, 2) + ' mm, Höhe überhöht', 16, h - 8);
+  for (let k = 0; k * fad <= span; k++) { g.strokeStyle = K.red; g.globalAlpha = .5; g.beginPath(); g.moveTo(PX(k * fad / span * N), PY(rt) + 4); g.lineTo(PX(k * fad / span * N), PY(rt) + 12); g.stroke(); g.globalAlpha = 1; }
+  readout(p);
+}
+function readout(p) {
+  const pi = p.m.pass, pp = pi != null ? S.P.passes[pi] : null;
+  const it = [['Zeit', tfmt(S.T) + ' / ' + tfmt(S.P.T)], ['Hub', pp ? (pi + 1) + ' von ' + S.P.passes.length : '–'], ['Z', fmt(p.z)], ['Tiefe', p.t > 0 ? de(p.t, 4) + ' mm' : 'außer Eingriff'],
+    ['Vorschub', p.m.f ? fmtF(p.m.f) + ' mm/min' : 'Eilgang']];
+  $('read').innerHTML = it.map(([a, b]) => `<span>${a} <b>${esc(b)}</b></span>`).join('');
+  $('scrub').value = S.P.T ? Math.round(S.T / S.P.T * 1000) : 1000;
+}
+
+/* ---------- Ausgabe ---------- */
+let sheetText = '';
+function render(o, P, L) {
+  const vc = Math.PI * o.D * o.n / 60000, Dn = o.D - 2 * P.depth, nC = vc * 60000 / (Math.PI * Dn);
+  const per = 2 * P.depth, left = per > 0 ? Math.max(0, Math.floor((o.D - o.Dmin) / per)) : 0;
+  const pR = P.passes.find(p => p.t === 'R'), pF = P.passes.find(p => p.t === 'F');
+  // Restverschleiß nach Simulation
+  let lo = 1e9, hi = -1e9, C = contour(o);
+  const mL = (o.eL === 'none' ? 0 : o.sL) + (o.tool === 'single' ? o.rd : o.bdF) + 0.2, mR = (o.eR === 'none' ? 0 : o.sR) + (o.tool === 'single' ? o.rd : o.bdF) + 0.2;
+  for (let k = 0; k < S.n; k++) { if (!S.wheel[k]) continue; const z = S.z0 + (k + .5) * S.c; if (z < -o.B + mL || z > -mR) continue; const dev = S.e[k] - (P.depth + C(z)); lo = Math.min(lo, dev); hi = Math.max(hi, dev); }
+  if (hi > 0.001) L.push({ l: 'warn', t: '<b>Scheibe nicht vollständig ausgerichtet:</b> Verschleißstellen bis ' + de(hi, 4) + ' mm bleiben stehen. Gesamtabrichtbetrag mindestens ' + de(o.wear + o.aF * Math.max(1, o.nF), 3) + ' mm, z. B. ' + Math.ceil(o.wear / Math.max(o.aR, 1e-6)) + ' Schrupphübe.' });
+  else L.push({ l: 'ok', t: '<b>Profil vollständig ausgerichtet</b>, Formabweichung ' + de(Math.max(0, hi - lo) * 1000, 1) + ' µm.' });
+  const stats = [['Dauer', tfmt(P.T) + ' min'], ['Ø nachher', de(Dn, 3) + ' mm', Dn < o.Dmin], ['n für gleiche vc', de(nC, 0) + ' 1/min', nC > o.nmax],
+    ['Abrichtvorschub Schlichten', pF ? de(pF.vf, 0) + ' mm/min' : '–'], ['Abrichtungen bis Mindest-Ø', de(left, 0)], ['Werkstücke pro Scheibe', de(left * o.parts, 0)]];
+  $('stats').innerHTML = stats.map(([a, b, bad]) => `<div class="stat${bad ? ' bad' : ''}"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+  $('ud').innerHTML = [pR, pF].filter(Boolean).map(p => `<span>${p.t === 'R' ? 'Schruppen' : 'Schlichten'} <b>${de(p.ud, 1)}</b></span><div class="tr"><div class="mk" style="left:calc(${Math.min(100, p.ud / 15 * 100)}% - 2px)"></div></div>`).join('')
+    + '<span></span><div class="lb"><span>offen, aggressiv</span><span>2 bis 8 üblich</span><span>geschlossen, fein</span></div>';
+  const rows = [['Abrichtwerkzeug', o.tool === 'single' ? 'Einkorndiamant, rd ' + de(o.rd) + ' mm' : 'Fliese, bd ' + de(o.bdF) + ' mm'], ['Scheibe Ø vorher / nachher', de(o.D, 3) + ' / ' + de(Dn, 3) + ' mm'],
+    ['Scheibendrehzahl beim Abrichten', o.n + ' 1/min'],
+    ...(pR ? [['Schruppen: Betrag × Hübe', de(o.aR, 4) + ' mm × ' + o.nR], ['Schruppen: Vorschub', de(pR.vf, 0) + ' mm/min (fad ' + de(pR.fad, 3) + ', Ud ' + de(pR.ud, 1) + ')']] : []),
+    ...(pF ? [['Schlichten: Betrag × Hübe', de(o.aF, 4) + ' mm × ' + o.nF], ['Schlichten: Vorschub', de(pF.vf, 0) + ' mm/min (fad ' + de(pF.fad, 3) + ', Ud ' + de(pF.ud, 1) + ')']] : []),
+    ['Leerhübe', String(o.nS)], ['Überlauf je Seite', de(o.ov) + ' mm'],
+    ['Kante links', o.eL === 'none' ? 'scharf' : (o.eL === 'r' ? 'Radius ' : 'Fase ') + de(o.sL) + ' mm'], ['Kante rechts', o.eR === 'none' ? 'scharf' : (o.eR === 'r' ? 'Radius ' : 'Fase ') + de(o.sR) + ' mm'],
+    ['Abrichtintervall', 'alle ' + o.parts + ' Werkstücke']];
+  $('sheet').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('');
+  sheetText = 'Abricht-Pictogramm Studer Favorit\n' + rows.map(([a, b]) => '   ' + a + ': ' + b).join('\n');
+  const all = []; for (const l of ['err', 'warn', 'ok', 'info']) all.push(...L.filter(x => x.l === l));
+  $('checks').innerHTML = all.map(x => `<li class="${x.l}">${x.t}</li>`).join('');
+}
+
+/* ---------- Ablauf ---------- */
+function run() {
+  const o = read(); S.o = o; F.dataset.tool = o.tool;
+  const need = { D: 'Scheiben-Ø', B: 'Breite', n: 'Drehzahl', vmax: 'max. vc', nmax: 'max. Spindeldrehzahl', fInf: 'Zustellvorschub', rapid: 'Eilgang', udR: 'Ud Schruppen', udF: 'Ud Schlichten', parts: 'Werkstücke' };
+  if (o.tool === 'single') need.rd = 'Spitzenradius'; else need.bdF = 'wirksame Breite';
+  const bad = Object.keys(need).filter(k => !(o[k] > 0)).map(k => ({ l: 'err', t: '<b>' + need[k] + '</b> muss größer als 0 sein.' }));
+  for (const k of ['aR', 'aF', 'nR', 'nF', 'nS', 'wear', 'ov', 'sL', 'sR', 'Dmin']) if (!(o[k] >= 0)) bad.push({ l: 'err', t: '<b>' + k + '</b> ist ungültig.' });
+  if (o.nR + o.nF + o.nS === 0) bad.push({ l: 'err', t: '<b>Keine Hübe</b> eingestellt.' });
+  if (o.nR + o.nF + o.nS > 200) bad.push({ l: 'err', t: '<b>Zu viele Hübe.</b>' });
+  if (bad.length) { S.P = null; $('checks').innerHTML = bad.map(x => `<li class="err">${x.t}</li>`).join(''); $('code').value = ''; return; }
+  S.P = plan(o); simReset(); advanceTo(S.P.T);
+  $('code').value = iso(o, S.P);
+  render(o, S.P, validate(o, S.P)); draw();
+}
+let last = 0, tm = 0;
+const speed = () => { const v = $('speed').value; return v === 'auto' ? Math.max(1, S.P.T / 30) : +v; };
+function loop(t) { if (!S.playing) return; const dt = Math.min(0.1, (t - last) / 1000); last = t; advanceTo(S.T + dt * speed()); draw(); if (S.T >= S.P.T) return stop(); requestAnimationFrame(loop); }
+function stop() { S.playing = false; $('play').textContent = '▶ Abspielen'; }
+$('play').addEventListener('click', () => { if (!S.P) return; if (S.playing) return stop(); if (S.T >= S.P.T - 1e-6) simReset(); S.playing = true; $('play').textContent = '❚❚ Pause'; last = performance.now(); requestAnimationFrame(loop); });
+$('toStart').addEventListener('click', () => { if (!S.P) return; stop(); simReset(); draw(); });
+$('toEnd').addEventListener('click', () => { if (!S.P) return; stop(); advanceTo(S.P.T); draw(); });
+$('scrub').addEventListener('input', e => { if (!S.P) return; stop(); advanceTo(S.P.T * e.target.value / 1000); draw(); });
+F.addEventListener('input', () => { save(); stop(); clearTimeout(tm); tm = setTimeout(run, 200); });
+F.addEventListener('submit', e => e.preventDefault());
+const note = (id, t) => { $(id).textContent = t; setTimeout(() => { if ($(id).textContent === t) $(id).textContent = ''; }, 4000); };
+async function copy(text, id, el) { try { await navigator.clipboard.writeText(text); note(id, 'In die Zwischenablage kopiert.'); } catch (e) { if (el) { el.focus(); el.select(); } note(id, 'Kopieren nicht erlaubt: markieren und Strg+C.'); } }
+$('copy').addEventListener('click', () => copy($('code').value, 'msg', $('code')));
+$('copySheet').addEventListener('click', () => copy(sheetText, 'msg1'));
+let DL = null;
+if (window.claude?.use) window.claude.use('downloads').then(d => { DL = d; }).catch(() => {});
+$('dl').addEventListener('click', async () => {
+  const o = read(), name = 'O' + (/^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000') + '.nc', data = $('code').value.replace(/\n/g, '\r\n') + '\r\n';
+  if (DL) { try { await DL.save({ filename: name, data }); note('msg', name + ' gespeichert.'); } catch (e) { note('msg', 'Speichern abgebrochen. Alternativ Kopieren.'); } return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); note('msg', 'Download: ' + name); }
+  catch (e) { note('msg', 'Download hier nicht möglich, bitte Kopieren.'); }
+});
+const ro = new ResizeObserver(() => draw()); ro.observe($('c1')); ro.observe($('c2'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+load(); run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
