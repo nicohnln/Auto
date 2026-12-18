@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Schleif-CAM</title>
-<meta name="claude:search" content="Ein G-Code-Generator mit Simulation für Schleifmaschinen. Man gibt Scheibe, Werkstück und Schleifstrategie ein (Flachschleifen, Außenrund-Längsschleifen, Einstechschleifen) und bekommt ein NC-Programm für Fanuc, Sinumerik oder LinuxCNC. Die Simulation zeigt Bahn und Materialabtrag als Draufsicht und Schnitt und prüft Schnittgeschwindigkeit, Kollisionen im Eilgang und Untermaß. Ähnlich einem kleinen CAM-Programm oder Schleifzyklus-Rechner.">
+<title>Schleif-CAM Studer Favorit</title>
+<meta name="claude:search" content="Ein Planungs- und Simulationswerkzeug für eine Außenrundschleifmaschine Studer Favorit CNC mit Fanuc-Steuerung. Man stellt wie bei der Pictogramm-Programmierung eine Kette aus Längsschleifen, Einstechen und Abrichten für eine Welle mit mehreren Durchmessern zusammen und bekommt ein Einrichteblatt mit den Pictogramm-Werten sowie ein ISO-Programm. Die Simulation zeigt Wellenprofil, Scheibe und Abtrag und prüft Schnittgeschwindigkeit, Kollisionen, angeschliffene Absätze und Untermaß.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -17,13 +17,13 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 header{border-bottom:1px solid var(--line);padding:14px 20px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
-header .tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 9px;margin-right:4px;vertical-align:middle}
+header .tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter,sans-serif;padding:3px 9px;margin-right:4px;vertical-align:middle}
 h1{font:600 clamp(28px,4vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:0}
-header p{margin:0;color:var(--mut);font-size:15px;max-width:70ch}
-.app{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:0;max-width:1600px;margin:0 auto}
+header p{margin:0;color:var(--mut);font-size:15px;max-width:75ch}
+.app{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);max-width:1600px;margin:0 auto}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
-form{padding:12px 16px 40px;border-right:1px solid var(--line)}
-@media(min-width:901px){form{position:sticky;top:0;max-height:100vh;overflow-y:auto}}
+#f{padding:12px 16px 40px;border-right:1px solid var(--line)}
+@media(min-width:901px){#f{position:sticky;top:0;max-height:100vh;overflow-y:auto}}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 8px}
 fieldset:first-of-type{border-top:0}
 legend{font:600 18px/1.2 "Source Serif 4",Georgia,serif;padding:0 0 6px;color:var(--sl)}
@@ -36,14 +36,22 @@ input,select,textarea,button{font:inherit;color:var(--ink)}
 input[type=number],input[type=text],select{font-size:16px;padding:8px 9px;min-height:42px;background:var(--field);border:1px solid var(--line);border-radius:4px;width:100%}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--sl);outline-offset:1px}
 .u{color:var(--mut);font-size:12px}
-form[data-mode=surf] [data-m]:not([data-m~=surf]),form[data-mode=trav] [data-m]:not([data-m~=trav]),form[data-mode=plunge] [data-m]:not([data-m~=plunge]){display:none}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.add button{flex-direction:column;display:flex;align-items:center;gap:2px;padding:8px 4px;font-size:13px;min-height:72px}
+.pic{width:40px;height:40px;flex:none;color:var(--sl)}
+.step{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:var(--pan)}
+.step>div:first-child{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.step>div:first-child b{flex:1;font-size:15px}
+.step .no{font:600 20px/1 "Source Serif 4",Georgia,serif;color:var(--red);min-width:1.2em}
+.step .g{padding:8px}
+.step button.s{min-height:40px;min-width:40px;padding:0 8px;font-size:14px}
 .work{padding:12px 20px 40px;display:flex;flex-direction:column;gap:18px}
 .views{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
 @media(max-width:700px){.views{grid-template-columns:minmax(0,1fr)}}
 .view{background:var(--pan);border-radius:6px;padding:8px 10px 10px}
 .view h3{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--mut)}
-canvas{display:block;width:100%;height:260px}
+canvas{display:block;width:100%;height:270px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-size:15px}
 button.pri{background:var(--sl);border-color:var(--sl);color:#fff;font-weight:600}
@@ -66,122 +74,85 @@ ul.chk li.err{border-color:var(--red)}ul.chk li.err b{color:var(--red)}
 ul.chk li.warn{border-color:var(--warn)}ul.chk li.warn b{color:var(--warn)}
 ul.chk li.ok{border-color:var(--ok)}ul.chk li.ok b{color:var(--ok)}
 ul.chk li.info{border-color:var(--sl)}
-textarea{width:100%;min-height:380px;font:14px/1.45 ui-monospace,Consolas,monospace;background:var(--codebg);border:1px solid var(--line);border-radius:4px;padding:10px;resize:vertical;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.card header{all:unset;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.card header b{font-size:16px}.card header .no{font:600 24px/1 "Source Serif 4",Georgia,serif;color:var(--red)}
+.card table{width:100%;border-collapse:collapse;font-size:14px}
+.card td{padding:3px 0;border-top:1px solid var(--line);vertical-align:top}
+.card td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;padding-left:8px}
+textarea{width:100%;min-height:360px;font:14px/1.45 ui-monospace,Consolas,monospace;background:var(--codebg);border:1px solid var(--line);border-radius:4px;padding:10px;resize:vertical;white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .bar{display:none;background:var(--pan);border-left:4px solid var(--warn);padding:8px 12px;font-size:14px;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .bar.on{display:flex}
 .safety{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
-#msg{font-size:14px;color:var(--ok);min-height:1.4em}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.msg{font-size:14px;color:var(--ok);min-height:1.4em}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="p-trav" viewBox="0 0 48 48"><rect x="15" y="7" width="18" height="19" rx="1" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="2"/><rect x="3" y="30" width="42" height="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 4h36M6 4l4-3M6 4l4 3M42 4l-4-3M42 4l-4 3" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="p-plunge" viewBox="0 0 48 48"><rect x="15" y="5" width="18" height="19" rx="1" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="2"/><path d="M3 30h12v4h18v-4h12v10H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M40 6v18M40 24l-3-5M40 24l3-5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="p-dress" viewBox="0 0 48 48"><circle cx="19" cy="24" r="15" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="2"/><path d="M40 18l5 6-5 6-5-6z" fill="currentColor"/><path d="M19 24m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
 <header>
-  <h1><span class="tab">NC</span> Schleif-CAM</h1>
-  <p>G-Code für Flach- und Rundschleifmaschinen erzeugen und vor dem Einfahren simulieren.</p>
+  <h1><span class="tab">FAVORIT</span> Schleif-CAM</h1>
+  <p>Pictogramm-Kette für die Studer Favorit CNC planen, simulieren und als Einrichteblatt und ISO-Programm ausgeben.</p>
 </header>
 <main class="app">
-<form id="f" data-mode="surf" autocomplete="off">
+<div id="f">
   <fieldset>
-    <legend>Maschine und Steuerung</legend>
+    <legend>Maschine: Studer Favorit CNC</legend>
     <div class="g">
-      <label class="w">Bearbeitung
-        <select id="mode">
-          <option value="surf">Flachschleifen (Pendelschleifen)</option>
-          <option value="trav">Außenrundschleifen, längs</option>
-          <option value="plunge">Außenrundschleifen, Einstechen</option>
-        </select></label>
-      <label>Steuerung
-        <select id="ctrl">
-          <option value="fanuc">Fanuc / ISO</option>
-          <option value="sinu">Siemens Sinumerik</option>
-          <option value="lcnc">LinuxCNC</option>
-        </select></label>
-      <label>Programm-Nr. / Name<input type="text" id="prog" value="1000"></label>
-      <label>Eilgang <span class="u">mm/min, für Laufzeit</span><input type="number" id="rapid" value="6000" min="1" step="100"></label>
-      <label class="ck"><input type="checkbox" id="nums"> Satznummern (N10, N20 …)</label>
+      <label>Spitzenweite <span class="u">mm (Ausführung)</span>
+        <select id="sw"><option>400</option><option selected>650</option><option>1000</option><option>1600</option></select></label>
+      <label>Programm-Nr. <span class="u">O-Nummer</span><input type="text" id="prog" inputmode="numeric"></label>
+      <label>Scheiben-Ø D <span class="u">mm (aktuell, nach Abrichten)</span><input type="number" id="D" step="1"></label>
+      <label>Scheibenbreite B <span class="u">mm</span><input type="number" id="B" step="1"></label>
+      <label>Scheibendrehzahl n <span class="u">1/min</span><input type="number" id="n" step="10"></label>
+      <label>max. vc lt. Etikett <span class="u">m/s</span><input type="number" id="vmax" step="1"></label>
+      <label>Eilgang <span class="u">mm/min, für Laufzeit</span><input type="number" id="rapid" step="100"></label>
+      <label>Sicherheitsabstand <span class="u">mm radial</span><input type="number" id="s" step="0.5"></label>
+      <label class="w">Zustellvorschub (Reversier-Zustellung) <span class="u">mm/min</span><input type="number" id="fInf" step="10"></label>
+      <label class="ck"><input type="checkbox" id="cool"> Kühlschmierstoff (M8)</label>
+      <label class="ck"><input type="checkbox" id="nums"> Satznummern im ISO-Programm</label>
     </div>
   </fieldset>
-
   <fieldset>
-    <legend>Schleifscheibe</legend>
+    <legend>Werkstück (Welle)</legend>
     <div class="g">
-      <label>Durchmesser D <span class="u">mm</span><input type="number" id="D" value="200" min="1" step="1"></label>
-      <label>Breite B <span class="u">mm</span><input type="number" id="B" value="20" min="0.1" step="0.5"></label>
-      <label>Drehzahl n <span class="u">1/min</span><input type="number" id="n" value="2800" min="1" step="50"></label>
-      <label>max. vc lt. Etikett <span class="u">m/s</span><input type="number" id="vmax" value="35" min="1" step="1"></label>
-      <label class="ck"><input type="checkbox" id="cool" checked> Kühlschmierstoff (M8)</label>
+      <label>Länge <span class="u">mm (Z0 = rechte Stirnseite)</span><input type="number" id="L" step="1"></label>
+      <label>Ø ungeschliffene Abschnitte <span class="u">mm</span><input type="number" id="dRest" step="0.5"></label>
     </div>
   </fieldset>
-
   <fieldset>
-    <legend>Werkstück</legend>
-    <div class="g" data-m="surf">
-      <label>Länge (X) <span class="u">mm</span><input type="number" id="L" value="150" min="0.1" step="1"></label>
-      <label>Breite (Y) <span class="u">mm</span><input type="number" id="W" value="80" min="0.1" step="1"></label>
-      <label class="w">Aufmaß gesamt <span class="u">mm (Z0 = Fertigmaß, Rohteil-Oberkante = Aufmaß)</span><input type="number" id="a" value="0.2" min="0" step="0.01"></label>
+    <legend>Pictogramm-Kette</legend>
+    <div class="add">
+      <button type="button" data-add="trav"><svg class="pic"><use href="#p-trav"/></svg>Längsschleifen</button>
+      <button type="button" data-add="plunge"><svg class="pic"><use href="#p-plunge"/></svg>Einstechen</button>
+      <button type="button" data-add="dress"><svg class="pic"><use href="#p-dress"/></svg>Abrichten</button>
     </div>
-    <div class="g" data-m="trav plunge">
-      <label>Roh-Ø <span class="u">mm</span><input type="number" id="dRaw" value="40.3" min="0.1" step="0.01"></label>
-      <label>Fertig-Ø <span class="u">mm</span><input type="number" id="dFin" value="40" min="0.1" step="0.001"></label>
-      <label>Schleifbereich Z Anfang <span class="u">mm</span><input type="number" id="zA" value="0" step="0.5"></label>
-      <label>Schleifbereich Z Ende <span class="u">mm</span><input type="number" id="zE" value="-80" step="0.5"></label>
-      <label>Werkstückdrehzahl <span class="u">1/min</span><input type="number" id="nw" value="150" min="1" step="5"></label>
-      <label>&nbsp;<span class="u">X wird im Durchmesser programmiert</span></label>
-      <label>Werkstückantrieb EIN <span class="u">Code laut Handbuch</span><input type="text" id="wOn" value="" placeholder="z. B. M13"></label>
-      <label>Werkstückantrieb AUS<input type="text" id="wOff" value="" placeholder="z. B. M15"></label>
-    </div>
+    <div id="steps"></div>
   </fieldset>
-
   <fieldset>
-    <legend>Schleifstrategie</legend>
+    <legend>Maschinencodes für das ISO-Programm</legend>
+    <p class="hint" style="margin:0 0 8px">Leer lassen, wenn unbekannt: dann steht im Programm ein Kommentar. Platzhalter {n} = Scheibendrehzahl, {nw} = Werkstückdrehzahl des Schritts.</p>
     <div class="g">
-      <label data-m="surf">Zustellung Schruppen <span class="u">mm / Durchgang</span><input type="number" id="zR" value="0.02" min="0.0001" step="0.005"></label>
-      <label data-m="trav plunge">Zustellung Schruppen <span class="u">mm radial / Hub</span><input type="number" id="zRc" value="0.01" min="0.0001" step="0.002"></label>
-      <label>Schlichtaufmaß <span class="u">mm (radial)</span><input type="number" id="aF" value="0.03" min="0" step="0.005"></label>
-      <label data-m="surf trav">Zustellung Schlichten <span class="u">mm (radial)</span><input type="number" id="zF" value="0.005" min="0.0001" step="0.001"></label>
-      <label data-m="surf trav">Ausfeuern <span class="u">Durchgänge / Hübe</span><input type="number" id="spark" value="2" min="0" step="1"></label>
-
-      <label data-m="surf">Tischvorschub Schruppen <span class="u">mm/min</span><input type="number" id="fx" value="15000" min="1" step="500"></label>
-      <label data-m="surf">Tischvorschub Schlichten <span class="u">mm/min</span><input type="number" id="fxF" value="10000" min="1" step="500"></label>
-      <label data-m="surf">Querzustellung Schruppen <span class="u">mm / Hub</span><input type="number" id="cf" value="5" min="0.01" step="0.5"></label>
-      <label data-m="surf">Querzustellung Schlichten <span class="u">mm / Hub</span><input type="number" id="cfF" value="3" min="0.01" step="0.5"></label>
-      <label data-m="surf">Überlauf X je Seite <span class="u">mm</span><input type="number" id="ox" value="15" min="0" step="1"></label>
-      <label data-m="surf">Überstand Y je Seite <span class="u">mm (Scheibe über Kante)</span><input type="number" id="oy" value="2" min="0" step="0.5"></label>
-
-      <label data-m="trav">Längsvorschub Schruppen <span class="u">mm/min</span><input type="number" id="fz" value="1500" min="1" step="50"></label>
-      <label data-m="trav">Längsvorschub Schlichten <span class="u">mm/min</span><input type="number" id="fzF" value="600" min="1" step="50"></label>
-      <label data-m="trav">Überlauf an den Enden <span class="u">mm (Richtwert B/3)</span><input type="number" id="u" value="6" min="0" step="0.5"></label>
-      <label data-m="trav">Zustellen
-        <select id="infMode"><option value="both">an beiden Umkehrpunkten</option><option value="one">nur an einem Ende</option></select></label>
-
-      <label data-m="plunge">Einstechvorschub Schruppen <span class="u">mm/min (Ø)</span><input type="number" id="pR" value="1" min="0.001" step="0.1"></label>
-      <label data-m="plunge">Einstechvorschub Schlichten <span class="u">mm/min (Ø)</span><input type="number" id="pF" value="0.2" min="0.001" step="0.05"></label>
-      <label data-m="plunge">Anfahrvorschub (Luftschleifen) <span class="u">mm/min</span><input type="number" id="pA" value="20" min="0.01" step="1"></label>
-      <label data-m="plunge">Verweilzeit (Ausfeuern) <span class="u">s</span><input type="number" id="dwell" value="2" min="0" step="0.5"></label>
-      <label data-m="plunge">Überdeckung der Einstiche <span class="u">mm</span><input type="number" id="ov" value="3" min="0" step="0.5"></label>
-
-      <label>Zustellvorschub <span class="u">mm/min</span><input type="number" id="fInf" value="200" min="0.01" step="10"></label>
-      <label>Sicherheitsabstand <span class="u">mm (radial)</span><input type="number" id="s" value="1" min="0.01" step="0.5"></label>
+      <label>Schleifspindel EIN<input type="text" id="wheelOn" placeholder="laut Handbuch"></label>
+      <label>Schleifspindel AUS<input type="text" id="wheelOff" placeholder="laut Handbuch"></label>
+      <label>Werkstückantrieb EIN<input type="text" id="wOn" placeholder="z. B. … S{nw}"></label>
+      <label>Werkstückantrieb AUS<input type="text" id="wOff" placeholder="laut Handbuch"></label>
+      <label class="w">Abricht-Unterprogramm<input type="text" id="dressCall" placeholder="M98 P9000"></label>
     </div>
   </fieldset>
-
-  <fieldset>
-    <legend>Abrichten</legend>
-    <div class="g">
-      <label>Abrichten alle <span class="u">Schruppdurchgänge (0 = aus)</span><input type="number" id="dressN" value="0" min="0" step="1"></label>
-      <label>Abrichtprogramm-Aufruf <span class="u">leer = Standard</span><input type="text" id="dressCall" value="" placeholder="M98 P9000"></label>
-      <label class="ck"><input type="checkbox" id="dressFin" checked> Vor dem Schlichten abrichten</label>
-    </div>
-  </fieldset>
-  <p class="hint">Bezugspunkte: Y bzw. Z der Scheibe = Scheibenmitte, Z bzw. X = Kontaktpunkt am Werkstück. Werte werden in diesem Browser gespeichert.</p>
-  <p><button type="button" id="reset">Standardwerte</button></p>
-</form>
+  <p><button type="button" id="reset">Beispielwelle laden</button></p>
+</div>
 
 <section class="work">
   <div>
     <div class="views">
-      <div class="view"><h3 id="t1">Draufsicht</h3><canvas id="c1"></canvas></div>
-      <div class="view"><h3 id="t2">Schnitt</h3><canvas id="c2"></canvas></div>
+      <div class="view"><h3>Welle Z/X: Profil, Schleifstellen und Scheibe</h3><canvas id="c1"></canvas></div>
+      <div class="view"><h3 id="t2">Detail der aktuellen Schleifstelle (radial überhöht)</h3><canvas id="c2"></canvas></div>
     </div>
     <div class="ctl" style="margin-top:10px">
       <button type="button" class="pri" id="play">▶ Abspielen</button>
@@ -199,91 +170,124 @@ textarea{width:100%;min-height:380px;font:14px/1.45 ui-monospace,Consolas,monosp
 
   <div class="stats" id="stats"></div>
 
+  <div><h2>Prüfung</h2><ul class="chk" id="checks"></ul></div>
+
   <div>
-    <h2>Prüfung</h2>
-    <ul class="chk" id="checks"></ul>
+    <h2>Einrichteblatt für die Pictogramme</h2>
+    <p class="hint" style="margin:0 0 10px">Werte zum Eintragen in StuderPictogramming, in Reihenfolge der Kette. Die Feldnamen am Bedienfeld können anders heißen; die Steuerung erzeugt daraus ihren eigenen ISO-Code.</p>
+    <div class="ctl" style="margin-bottom:8px"><button type="button" id="copySheet">Einrichteblatt kopieren</button><span class="msg" id="msg1" role="status"></span></div>
+    <div class="sheet" id="sheet"></div>
   </div>
 
   <div>
-    <h2>NC-Programm</h2>
-    <div class="bar" id="manual">Programm wurde von Hand geändert oder geladen. Parameteränderungen überschreiben es nicht. <button type="button" id="regen">Aus Parametern neu erzeugen</button></div>
+    <h2>ISO-Programm (Fanuc)</h2>
+    <p class="hint" style="margin:0 0 10px">Für ISO-Betrieb oder zum Gegenprüfen. Nur G0, G1 und G4, ohne Studer-Zyklen. Die Simulation läuft auf diesem Code.</p>
+    <div class="bar" id="manual">Programm wurde von Hand geändert oder geladen. Änderungen an der Kette überschreiben es nicht. <button type="button" id="regen">Aus der Kette neu erzeugen</button></div>
     <div class="ctl" style="margin-bottom:8px">
       <button type="button" class="pri" id="copy">Kopieren</button>
       <button type="button" id="dl">Herunterladen</button>
-      <label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:15px;color:var(--ink);min-height:44px;border:1px solid var(--line);border-radius:4px;padding:0 12px;cursor:pointer">Programm laden <input type="file" id="file" accept=".nc,.ngc,.mpf,.spf,.txt,.tap,.cnc,.gcode" style="width:0;height:0;opacity:0;position:absolute"></label>
-      <span id="msg" role="status"></span>
+      <label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:15px;color:var(--ink);min-height:44px;border:1px solid var(--line);border-radius:4px;padding:0 12px;cursor:pointer">Programm laden <input type="file" id="file" accept=".nc,.txt,.tap,.cnc,.iso,.pgm" style="width:0;height:0;opacity:0;position:absolute"></label>
+      <span class="msg" id="msg" role="status"></span>
     </div>
-    <textarea id="code" spellcheck="false" aria-label="G-Code"></textarea>
+    <textarea id="code" spellcheck="false" aria-label="ISO-Programm"></textarea>
   </div>
-  <p class="safety">Das Programm ist ein Vorschlag. Vor dem Einsatz Codes, Nullpunkte und Vorschübe mit dem Maschinenhandbuch abgleichen, im Einzelsatz mit reduziertem Eilgang einfahren und die zulässige Umfangsgeschwindigkeit der Scheibe nie überschreiten.</p>
+  <p class="safety">Planungshilfe, kein Ersatz für das Studer-Handbuch. Maschinendaten (Scheibe, Drehzahlen, Verfahrwege) mit dem Datenblatt deiner Maschine abgleichen, neue Programme im Einzelsatz mit reduziertem Eilgang einfahren und die zulässige Umfangsgeschwindigkeit der Scheibe nie überschreiten.</p>
 </section>
 </main>
 
 <script>
 {
 const $ = i => document.getElementById(i);
-const F = $('f'), CODE = $('code');
-const KEY = 'schleifcam-v1';
-const DEF = {};
-F.querySelectorAll('input,select').forEach(e => { if (e.id && e.type !== 'file') DEF[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
-
-/* ---------- Formular ---------- */
-function read() {
-  const o = {};
-  F.querySelectorAll('input,select').forEach(e => {
-    if (!e.id || e.type === 'file') return;
-    o[e.id] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? parseFloat(e.value) : e.value.trim();
-  });
-  return o;
-}
-function save() { try { const o = {}; F.querySelectorAll('input,select').forEach(e => { if (e.id && e.type !== 'file') o[e.id] = e.type === 'checkbox' ? e.checked : e.value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load() {
-  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return;
-    for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {}
-}
-
-/* ---------- Formatierung ---------- */
+const KEY = 'schleifcam-studer-v1';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = v => { let s = (Math.round(v * 10000) / 10000).toFixed(4).replace(/0+$/, ''); if (s.endsWith('.')) s += '0'; if (s === '-0.0') s = '0.0'; return s; };
 const fmtF = v => v >= 10 ? String(Math.round(v)) : fmt(v);
-const asc = t => t.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'ss').replace(/[^\x20-\x7e]/g, '');
+const asc = t => String(t).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'ss').replace(/[^\x20-\x7e]/g, '').replace(/[()]/g, '');
 const de = (v, d = 2) => v.toLocaleString('de-DE', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const tfmt = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
-/* ---------- Postprozessoren ---------- */
-const POST = {
-  fanuc: { ext: 'nc', call: 'M98 P9000', c: t => '(' + t.replace(/[()]/g, '') + ')', dw: s => 'G4 P' + Math.round(s * 1000),
-    head: (o, cyl) => { const num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '1000';
-      return ['%', 'O' + num + ' (' + asc(o.prog).replace(/[()]/g, '').toUpperCase() + ')', cyl ? 'G21 G18 G40 G98' : 'G21 G17 G40 G90 G94', 'G54']; },
-    tail: ['M30', '%'] },
-  sinu: { ext: 'mpf', call: 'L9000', c: t => '; ' + t, dw: s => 'G4 F' + fmt(s),
-    head: (o, cyl) => ['; PROGRAMM ' + asc(o.prog || 'SCHLEIFEN'), 'G71 G90 G94', cyl ? 'G18' : 'G17', ...(cyl ? ['DIAMON'] : []), 'G54'],
-    tail: ['M30'] },
-  lcnc: { ext: 'ngc', call: 'o<abrichten> call', c: t => '(' + t.replace(/[()]/g, '') + ')', dw: s => 'G4 P' + fmt(s),
-    head: (o, cyl) => ['%', '(' + asc(o.prog || 'SCHLEIFEN').replace(/[()]/g, '') + ')', 'G21 G90 G94 G40 ' + (cyl ? 'G18' : 'G17'), ...(cyl ? ['G7'] : []), 'G54'],
-    tail: ['M30', '%'] }
+/* ---------- Daten ---------- */
+const GDEF = { sw: '650', prog: '1000', D: 500, B: 63, n: 1900, vmax: 50, rapid: 6000, s: 1, fInf: 300, cool: true, nums: false, L: 250, dRest: 30,
+  wheelOn: '', wheelOff: '', wOn: '', wOff: '', dressCall: '' };
+const SDEF = {
+  trav: { dRaw: 40.3, dFin: 40, zA: -20, zE: -120, nw: 260, zR: 0.01, aF: 0.03, zF: 0.005, spark: 2, fz: 6000, fzF: 3000, u: 20, infMode: 'both', dressFin: true },
+  plunge: { dRaw: 35.3, dFin: 35, zA: -140, zE: -175, nw: 300, aF: 0.02, pR: 1.5, pF: 0.3, pA: 30, dwell: 2, ov: 5, dressFin: false },
+  dress: {}
 };
+const NAME = { trav: 'Längsschleifen', plunge: 'Einstechen', dress: 'Abrichten' };
+const SF = {
+  trav: [['dRaw', 'Roh-Ø', 'mm', .01], ['dFin', 'Fertig-Ø', 'mm', .001], ['zA', 'Z Anfang', 'mm', .5], ['zE', 'Z Ende', 'mm', .5], ['nw', 'Werkstückdrehzahl', '1/min', 5],
+    ['zR', 'Zustellung Schruppen', 'mm radial / Hub', .002], ['aF', 'Schlichtaufmaß', 'mm radial', .005], ['zF', 'Zustellung Schlichten', 'mm radial / Hub', .001], ['spark', 'Ausfeuerhübe', 'Anzahl', 1],
+    ['fz', 'Tischvorschub Schruppen', 'mm/min', 50], ['fzF', 'Tischvorschub Schlichten', 'mm/min', 50], ['u', 'Überlauf je Ende', 'mm', .5],
+    ['infMode', 'Zustellen', [['both', 'an beiden Umkehrpunkten'], ['one', 'nur links und rechts abwechselnd']]], ['dressFin', 'Vor dem Schlichten abrichten']],
+  plunge: [['dRaw', 'Roh-Ø', 'mm', .01], ['dFin', 'Fertig-Ø', 'mm', .001], ['zA', 'Z Anfang', 'mm', .5], ['zE', 'Z Ende', 'mm', .5], ['nw', 'Werkstückdrehzahl', '1/min', 5],
+    ['aF', 'Schlichtaufmaß', 'mm radial', .005], ['pR', 'Einstechvorschub Schruppen', 'mm/min Ø', .1], ['pF', 'Einstechvorschub Schlichten', 'mm/min Ø', .05],
+    ['pA', 'Anfahrvorschub (Luftschleifen)', 'mm/min Ø', 1], ['dwell', 'Verweilzeit (Ausfeuern)', 's', .5], ['ov', 'Überdeckung der Einstiche', 'mm', .5], ['dressFin', 'Vor dem Schlichten abrichten']],
+  dress: []
+};
+let state, uid = 1;
+const fresh = () => ({ g: { ...GDEF }, steps: [{ id: uid++, t: 'trav', ...SDEF.trav }, { id: uid++, t: 'plunge', ...SDEF.plunge }] });
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-function emitter(o) {
-  const p = POST[o.ctrl], out = []; let n = 0; let st = {};
-  const blk = s => out.push(o.nums ? 'N' + (n += 10) + ' ' + s : s);
-  const E = {
-    out, p, blk,
-    cm: t => out.push(p.c(asc(t))),
-    raw: s => out.push(s),
-    reset: () => { st = {}; },
-    mv(g, c, f) {
+/* ---------- Formular ---------- */
+const GIDS = Object.keys(GDEF);
+function fillG() { for (const k of GIDS) { const e = $(k); if (e.type === 'checkbox') e.checked = !!state.g[k]; else e.value = state.g[k]; } }
+function renderSteps() {
+  $('steps').innerHTML = state.steps.map((s, i) => `<div class="step" data-i="${i}">
+    <div><span class="no">${i + 1}</span><svg class="pic"><use href="#p-${s.t}"/></svg><b>${NAME[s.t]}</b>
+      <button type="button" class="s" data-act="up" aria-label="nach oben" ${i ? '' : 'disabled'}>↑</button>
+      <button type="button" class="s" data-act="down" aria-label="nach unten" ${i < state.steps.length - 1 ? '' : 'disabled'}>↓</button>
+      <button type="button" class="s" data-act="del" aria-label="entfernen">✕</button></div>
+    ${SF[s.t].length ? `<div class="g">${SF[s.t].map(([k, l, u, st]) => {
+      const id = 's' + s.id + '_' + k;
+      if (Array.isArray(u)) return `<label class="w">${l}<select id="${id}" data-k="${k}">${u.map(([v, t]) => `<option value="${v}"${s[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+      if (u === undefined) return `<label class="ck"><input type="checkbox" id="${id}" data-k="${k}"${s[k] ? ' checked' : ''}> ${l}</label>`;
+      return `<label>${l} <span class="u">${u}</span><input type="number" id="${id}" data-k="${k}" step="${st}" value="${esc(s[k])}"></label>`;
+    }).join('')}</div>` : '<p class="hint" style="padding:0 8px 8px">Ruft das Abricht-Unterprogramm auf. Die Steuerung führt den Scheiben-Ø nach.</p>'}
+  </div>`).join('');
+}
+$('steps').addEventListener('input', e => {
+  const k = e.target.dataset.k, i = +e.target.closest('.step').dataset.i; if (!k) return;
+  state.steps[i][k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? parseFloat(e.target.value) : e.target.value;
+  changed();
+});
+$('steps').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.act; if (!a) return;
+  const i = +e.target.closest('.step').dataset.i, S = state.steps;
+  if (a === 'del') S.splice(i, 1); else if (a === 'up') [S[i - 1], S[i]] = [S[i], S[i - 1]]; else [S[i + 1], S[i]] = [S[i], S[i + 1]];
+  renderSteps(); changed(0);
+});
+document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.add, last = [...state.steps].reverse().find(s => s.t !== 'dress');
+  const s = { id: uid++, t, ...SDEF[t] };
+  if (t !== 'dress' && last) { s.zA = Math.min(last.zA, last.zE) - 25; s.zE = s.zA - 40; s.dFin = Math.max(1, last.dFin - 5); s.dRaw = s.dFin + 0.3; }
+  state.steps.push(s); renderSteps(); changed(0);
+}));
+document.querySelector('#f fieldset').parentElement.addEventListener('input', e => {
+  const k = e.target.id; if (!GIDS.includes(k)) return;
+  state.g[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? parseFloat(e.target.value) : e.target.value.trim();
+  changed();
+});
+$('reset').addEventListener('click', () => { state = fresh(); fillG(); renderSteps(); manual = false; $('manual').classList.remove('on'); changed(0); });
+
+/* ---------- ISO-Ausgabe (Fanuc 0i-TF, G-Code-System A) ---------- */
+function emitter(g) {
+  const out = []; let n = 0, st = {};
+  const blk = s => out.push(g.nums ? 'N' + (n += 10) + ' ' + s : s);
+  return {
+    out, blk, cm: t => out.push('(' + asc(t) + ')'), raw: s => out.push(s), reset: () => { st = {}; },
+    mv(gc, c, f) {
       const w = [];
-      for (const k of ['X', 'Y', 'Z']) if (c[k] != null) { const s = fmt(c[k]); if (st[k] !== s) { w.push(k + s); st[k] = s; } }
+      for (const k of ['X', 'Z']) if (c[k] != null) { const s = fmt(c[k]); if (st[k] !== s) { w.push(k + s); st[k] = s; } }
       if (!w.length) return;
-      if (g !== st.g) { w.unshift(g ? 'G1' : 'G0'); st.g = g; }
-      if (g === 1 && f && st.f !== f) { w.push('F' + fmtF(f)); st.f = f; }
+      if (gc !== st.g) { w.unshift(gc ? 'G1' : 'G0'); st.g = gc; }
+      if (gc === 1 && f && st.f !== f) { w.push('F' + fmtF(f)); st.f = f; }
       blk(w.join(' '));
     },
-    dwell: s => { if (s > 0) blk(p.dw(s)); }
+    dwell(s) { if (s > 0) blk('G4 P' + Math.round(s * 1000)); }
   };
-  return E;
 }
-
+const fill = (t, g, nw) => t.replace(/\{n\}/g, Math.round(g.n)).replace(/\{nw\}/g, Math.round(nw ?? 0));
 function levels(stock, aF, zR, zF, spark) {
   const lv = []; let z = stock; aF = Math.min(Math.max(aF, 0), stock);
   while (z > aF + 1e-9) { z = Math.max(aF, z - zR); lv.push({ z, t: 'R' }); }
@@ -291,277 +295,193 @@ function levels(stock, aF, zR, zF, spark) {
   for (let i = 0; i < spark; i++) lv.push({ z: 0, t: 'S' });
   return lv;
 }
-const PH = { R: 'Schruppen', F: 'Schlichten', S: 'Ausfeuern' };
+const zr = s => ({ zmax: Math.max(s.zA, s.zE), zmin: Math.min(s.zA, s.zE) });
+const grind = () => state.steps.filter(s => s.t !== 'dress');
+function safeX() { return Math.max(state.g.dRest, ...grind().map(s => s.dRaw)) + 2 * state.g.s + 4; }
 
-function startBlock(E, o, cyl) {
-  E.p.head(o, cyl).forEach(l => E.raw(l));
-  E.cm('Schleif-CAM ' + ({ surf: 'Flachschleifen', trav: 'Aussenrund laengs', plunge: 'Aussenrund einstechen' })[o.mode]);
-  E.cm('Scheibe D' + fmt(o.D) + ' B' + fmt(o.B) + ' n' + o.n + ' vc ' + (Math.PI * o.D * o.n / 60000).toFixed(1) + ' m/s');
-  if (o.ctrl === 'fanuc' && cyl) E.cm('Fanuc T G-Code-System A: G98 = mm/min');
-  E.cm('Vor dem Einsatz an Maschine anpassen, im Einzelsatz testen');
-}
-function spindleOn(E, o, cyl) {
-  E.blk('M3 S' + Math.round(o.n));
-  if (cyl) { if (o.wOn) E.blk(o.wOn); else E.cm('Werkstueckantrieb EIN: Code eintragen'); }
-  if (o.cool) E.blk('M8');
-}
-function spindleOff(E, o, cyl) {
-  if (o.cool) E.blk('M9');
-  if (cyl) { if (o.wOff) E.blk(o.wOff); else E.cm('Werkstueckantrieb AUS: Code eintragen'); }
-  E.blk('M5');
-  E.p.tail.forEach(l => E.raw(l));
-}
-function dressCall(E, o) { E.cm('Abrichten'); E.blk(o.dressCall || E.p.call); E.reset(); }
-
-function genSurf(o) {
-  const E = emitter(o), zs = o.a + o.s, xs = -o.ox, xe = o.L + o.ox;
-  const y0 = o.B / 2 - o.oy, y1 = o.W - o.B / 2 + o.oy;
-  const ypos = cf => { if (y1 <= y0 + 1e-9) return [o.W / 2]; const n = Math.ceil((y1 - y0) / cf - 1e-9); return Array.from({ length: n + 1 }, (_, i) => y0 + (y1 - y0) * i / n); };
-  const lv = levels(o.a, o.aF, o.zR, o.zF, Math.round(o.spark));
-  if (lv.length > 4000) throw new Error('Zu viele Durchgänge (' + lv.length + '). Zustellung erhöhen.');
-  startBlock(E, o, false);
-  E.mv(0, { Z: zs }); spindleOn(E, o, false);
-  let curX = xs, ydir = 1, appr = false, rc = 0, ph = '', strokes = 0;
-  for (const L of lv) {
-    if (L.t === 'R' && o.dressN > 0 && rc > 0 && rc % o.dressN === 0) { E.mv(0, { Z: zs }); dressCall(E, o); appr = false; }
-    if (L.t !== 'R' && ph === 'R' && o.dressFin) { E.mv(0, { Z: zs }); dressCall(E, o); appr = false; }
-    if (L.t !== ph) { ph = L.t; E.cm(PH[ph]); }
-    const Y = ypos(L.t === 'R' ? o.cf : o.cfF), seq = ydir > 0 ? Y : Y.slice().reverse();
-    const fx = L.t === 'R' ? o.fx : o.fxF;
-    if (!appr) { E.mv(0, { Z: zs }); E.mv(0, { X: curX, Y: seq[0] }); appr = true; }
-    else E.mv(1, { Y: seq[0] }, fx);
-    E.mv(1, { Z: L.z }, o.fInf);
-    seq.forEach((y, i) => { if (i) E.mv(1, { Y: y }, fx); curX = curX === xs ? xe : xs; E.mv(1, { X: curX }, fx); strokes++; });
-    ydir = -ydir; if (L.t === 'R') rc++;
-  }
-  E.cm('Ende'); E.mv(0, { Z: zs + 10 });
-  spindleOff(E, o, false);
-  return { code: E.out.join('\n'), passes: lv.length, strokes };
-}
-
-function cylRange(o) { return { zmax: Math.max(o.zA, o.zE), zmin: Math.min(o.zA, o.zE) }; }
-
-function genTrav(o) {
-  const E = emitter(o), st = (o.dRaw - o.dFin) / 2, xs = o.dRaw + 2 * o.s, { zmax, zmin } = cylRange(o);
-  let zHi = zmax - o.B / 2 + o.u, zLo = zmin + o.B / 2 - o.u;
-  if (zHi < zLo) zHi = zLo = (zmax + zmin) / 2;
-  const lv = levels(st, o.aF, o.zRc, o.zF, Math.round(o.spark));
-  if (lv.length > 4000) throw new Error('Zu viele Durchgänge (' + lv.length + '). Zustellung erhöhen.');
-  startBlock(E, o, true);
-  E.mv(0, { X: xs }); E.mv(0, { Z: zHi }); spindleOn(E, o, true);
-  let end = zHi, appr = false, rc = 0, ph = '', strokes = 0, lastD = o.dRaw;
+function travBody(E, g, s, xS, dress) {
+  const st = (s.dRaw - s.dFin) / 2, xs = s.dRaw + 2 * g.s, { zmax, zmin } = zr(s);
+  let zHi = zmax - g.B / 2 + s.u, zLo = zmin + g.B / 2 - s.u; if (zHi < zLo) zHi = zLo = (zmax + zmin) / 2;
+  const lv = levels(st, s.aF, s.zR, s.zF, Math.round(s.spark));
+  if (lv.length > 4000) throw new Error('zu viele Durchgänge (' + lv.length + '), Zustellung erhöhen.');
+  let end = zHi, appr = false, ph = '', strokes = 0, lastD = s.dRaw;
   const stroke = f => { end = end === zHi ? zLo : zHi; E.mv(1, { Z: end }, f); strokes++; };
   for (const L of lv) {
-    if (L.t === 'R' && o.dressN > 0 && rc > 0 && rc % o.dressN === 0) { E.mv(0, { X: xs }); dressCall(E, o); appr = false; }
-    if (L.t !== 'R' && ph === 'R' && o.dressFin) { E.mv(0, { X: xs }); dressCall(E, o); appr = false; }
-    if (L.t !== ph) { ph = L.t; E.cm(PH[ph]); }
-    const f = L.t === 'R' ? o.fz : o.fzF, d = o.dFin + 2 * L.z;
-    if (!appr) { E.mv(0, { X: xs }); E.mv(0, { Z: end }); E.mv(1, { X: lastD + 0.02 }, o.fInf * 5); appr = true; }
-    if (o.infMode === 'one' && end !== zHi && zHi !== zLo) stroke(f);
-    E.mv(1, { X: d }, o.fInf); lastD = d;
-    stroke(f);
-    if (o.infMode === 'one' && zHi !== zLo && L.t !== 'S') stroke(f);
-    if (L.t === 'R') rc++;
+    if (L.t !== 'R' && ph === 'R' && s.dressFin) { E.mv(0, { X: xS }); dress(); appr = false; }
+    if (L.t !== ph) { ph = L.t; E.cm({ R: 'Schruppen', F: 'Schlichten', S: 'Ausfeuern' }[ph]); }
+    const f = L.t === 'R' ? s.fz : s.fzF, d = s.dFin + 2 * L.z;
+    if (!appr) { E.mv(0, { X: xS }); E.mv(0, { Z: end }); E.mv(0, { X: xs }); E.mv(1, { X: lastD + 0.02 }, g.fInf * 5); appr = true; }
+    if (s.infMode === 'one' && end !== zHi && zHi !== zLo) stroke(f);
+    E.mv(1, { X: d }, g.fInf); lastD = d; stroke(f);
+    if (s.infMode === 'one' && zHi !== zLo && L.t !== 'S') stroke(f);
   }
-  E.cm('Ende'); E.mv(0, { X: xs + 10 });
-  spindleOff(E, o, true);
-  return { code: E.out.join('\n'), passes: lv.length, strokes };
+  E.mv(0, { X: xS });
+  return { strokes, passes: lv.length, zHi, zLo };
 }
-
-function plungePos(o) {
-  const { zmax, zmin } = cylRange(o), len = zmax - zmin;
-  if (len <= o.B + 1e-9) return [(zmax + zmin) / 2];
-  const step = Math.max(o.B - o.ov, 0.01), n = Math.ceil((len - o.B) / step - 1e-9) + 1;
-  return Array.from({ length: n }, (_, i) => (zmax - o.B / 2) - (len - o.B) * i / (n - 1));
+function plungePos(g, s) {
+  const { zmax, zmin } = zr(s), len = zmax - zmin;
+  if (len <= g.B + 1e-9) return [(zmax + zmin) / 2];
+  const step = Math.max(g.B - s.ov, 0.01), n = Math.ceil((len - g.B) / step - 1e-9) + 1;
+  return Array.from({ length: n }, (_, i) => (zmax - g.B / 2) - (len - g.B) * i / (n - 1));
 }
-function genPlunge(o) {
-  const E = emitter(o), st = (o.dRaw - o.dFin) / 2, aF = Math.min(Math.max(o.aF, 0), st), xs = o.dRaw + 2 * o.s, pos = plungePos(o);
-  if (pos.length > 2000) throw new Error('Zu viele Einstiche. Überdeckung prüfen.');
-  startBlock(E, o, true);
-  E.mv(0, { X: xs }); E.mv(0, { Z: pos[0] }); spindleOn(E, o, true);
-  const dR = o.dFin + 2 * aF;
-  if (aF < st - 1e-9) {
-    E.cm('Schruppen');
-    pos.forEach((z, i) => {
-      if (o.dressN > 0 && i > 0 && i % o.dressN === 0) { E.mv(0, { X: xs }); dressCall(E, o); }
-      E.mv(0, { X: xs }); E.mv(0, { Z: z }); E.mv(1, { X: o.dRaw }, o.pA); E.mv(1, { X: dR }, o.pR); E.mv(0, { X: xs });
-    });
-  }
-  if (o.dressFin && aF < st - 1e-9) { E.mv(0, { X: xs }); dressCall(E, o); }
+function plungeBody(E, g, s, xS, dress) {
+  const st = (s.dRaw - s.dFin) / 2, aF = Math.min(Math.max(s.aF, 0), st), xs = s.dRaw + 2 * g.s, pos = plungePos(g, s), dR = s.dFin + 2 * aF;
+  if (pos.length > 2000) throw new Error('zu viele Einstiche, Überdeckung prüfen.');
+  const go = z => { E.mv(0, { X: xS }); E.mv(0, { Z: z }); E.mv(0, { X: xs }); };
+  if (aF < st - 1e-9) { E.cm('Schruppen'); pos.forEach(z => { go(z); E.mv(1, { X: s.dRaw }, s.pA); E.mv(1, { X: dR }, s.pR); E.mv(0, { X: xs }); }); if (s.dressFin) { E.mv(0, { X: xS }); dress(); } }
   E.cm('Schlichten');
-  pos.forEach(z => {
-    E.mv(0, { X: xs }); E.mv(0, { Z: z }); E.mv(1, { X: dR + 0.01 }, o.pA); E.mv(1, { X: o.dFin }, o.pF); E.dwell(o.dwell); E.mv(0, { X: xs });
+  pos.forEach(z => { go(z); E.mv(1, { X: dR + 0.01 }, s.pA); E.mv(1, { X: s.dFin }, s.pF); E.dwell(s.dwell); E.mv(0, { X: xs }); });
+  E.mv(0, { X: xS });
+  return { strokes: pos.length, pos };
+}
+function generate() {
+  const g = state.g, E = emitter(g), xS = safeX(), info = [];
+  const num = /^\d{1,4}$/.test(g.prog) ? g.prog.padStart(4, '0') : '1000';
+  E.raw('%'); E.raw('O' + num + ' (FAVORIT SCHLEIFCAM)');
+  E.blk('G21 G18 G40 G98'); E.blk('G54');
+  E.cm('Studer Favorit CNC, Fanuc 0i-TF, G-Code-System A: G98 = mm/min');
+  E.cm('X = Durchmesser, Z = Scheibenmitte, Z0 = rechte Stirnseite');
+  E.cm('Scheibe D' + fmt(g.D) + ' B' + fmt(g.B) + ' n' + g.n + ' vc ' + (Math.PI * g.D * g.n / 60000).toFixed(1) + ' m/s');
+  E.cm('Vor dem Einsatz im Einzelsatz pruefen');
+  E.mv(0, { X: xS });
+  if (g.wheelOn) E.blk(fill(g.wheelOn, g)); else E.cm('Schleifspindel EIN n=' + g.n + ': Code eintragen');
+  if (g.cool) E.blk('M8');
+  const dress = () => { E.cm('Abrichten'); E.blk(g.dressCall || 'M98 P9000'); E.reset(); };
+  let lastNw = null, calls = 0;
+  const dressC = () => { dress(); calls++; };
+  state.steps.forEach((s, i) => {
+    E.cm('Schritt ' + (i + 1) + ': ' + NAME[s.t] + (s.t !== 'dress' ? ' D' + fmt(s.dFin) + ' Z' + fmt(s.zA) + ' bis Z' + fmt(s.zE) : ''));
+    if (s.t === 'dress') { E.mv(0, { X: xS }); dressC(); info.push({}); return; }
+    if (s.nw !== lastNw) { if (g.wOn) E.blk(fill(g.wOn, g, s.nw)); else E.cm('Werkstueckantrieb EIN nw=' + s.nw + ': Code eintragen'); lastNw = s.nw; }
+    info.push(s.t === 'trav' ? travBody(E, g, s, xS, dressC) : plungeBody(E, g, s, xS, dressC));
   });
-  E.cm('Ende'); E.mv(0, { X: xs + 10 });
-  spindleOff(E, o, true);
-  return { code: E.out.join('\n'), passes: pos.length * (aF < st - 1e-9 ? 2 : 1), strokes: pos.length };
+  E.cm('Ende'); E.mv(0, { X: xS + 10 });
+  if (g.cool) E.blk('M9');
+  if (g.wOff) E.blk(fill(g.wOff, g)); else E.cm('Werkstueckantrieb AUS: Code eintragen');
+  if (g.wheelOff) E.blk(fill(g.wheelOff, g)); else E.cm('Schleifspindel AUS: Code eintragen');
+  E.blk('M30'); E.raw('%');
+  return { code: E.out.join('\n'), info, calls };
 }
 
-/* ---------- Plausibilitätsprüfung ---------- */
-function validate(o) {
-  const L = [], add = (l, t) => L.push({ l, t });
-  const cyl = o.mode !== 'surf';
-  const pos = { D: 'Scheibendurchmesser', B: 'Scheibenbreite', n: 'Drehzahl', vmax: 'max. vc', rapid: 'Eilgang', fInf: 'Zustellvorschub', s: 'Sicherheitsabstand' };
-  if (cyl) Object.assign(pos, { dRaw: 'Roh-Ø', dFin: 'Fertig-Ø', nw: 'Werkstückdrehzahl' }); else Object.assign(pos, { L: 'Länge', W: 'Breite', zR: 'Zustellung Schruppen', zF: 'Zustellung Schlichten', fx: 'Tischvorschub', fxF: 'Tischvorschub Schlichten', cf: 'Querzustellung', cfF: 'Querzustellung Schlichten' });
-  if (o.mode === 'trav') Object.assign(pos, { zRc: 'Zustellung Schruppen', zF: 'Zustellung Schlichten', fz: 'Längsvorschub', fzF: 'Längsvorschub Schlichten' });
-  if (o.mode === 'plunge') Object.assign(pos, { pR: 'Einstechvorschub', pF: 'Einstechvorschub Schlichten', pA: 'Anfahrvorschub' });
-  let fatal = false;
-  for (const k in pos) if (!(o[k] > 0)) { add('err', '<b>' + pos[k] + '</b> muss größer als 0 sein.'); fatal = true; }
-  for (const k of ['aF', 'spark', 'ox', 'oy', 'u', 'ov', 'dwell', 'dressN', 'a', 'zA', 'zE']) if (!Number.isFinite(o[k]) || (k !== 'zA' && k !== 'zE' && o[k] < 0)) { add('err', '<b>' + k + '</b> ist ungültig.'); fatal = true; }
+/* ---------- Prüfung ---------- */
+function validate() {
+  const g = state.g, L = [], add = (l, t) => L.push({ l, t }); let fatal = false;
+  const need = { D: 'Scheiben-Ø', B: 'Scheibenbreite', n: 'Scheibendrehzahl', vmax: 'max. vc', rapid: 'Eilgang', s: 'Sicherheitsabstand', fInf: 'Zustellvorschub', L: 'Werkstücklänge', dRest: 'Ø ungeschliffene Abschnitte' };
+  for (const k in need) if (!(g[k] > 0)) { add('err', '<b>' + need[k] + '</b> muss größer als 0 sein.'); fatal = true; }
+  if (!grind().length) { add('err', '<b>Keine Schleifschritte</b> in der Kette. Längsschleifen oder Einstechen hinzufügen.'); fatal = true; }
+  state.steps.forEach((s, i) => {
+    const p = 'Schritt ' + (i + 1) + ' (' + NAME[s.t] + '): ';
+    if (s.t === 'dress') return;
+    const req = s.t === 'trav' ? ['dRaw', 'dFin', 'nw', 'zR', 'zF', 'fz', 'fzF'] : ['dRaw', 'dFin', 'nw', 'pR', 'pF', 'pA'];
+    for (const k of req) if (!(s[k] > 0)) { add('err', '<b>' + p + SF[s.t].find(f => f[0] === k)[1] + '</b> muss größer als 0 sein.'); fatal = true; }
+    for (const k of ['zA', 'zE', 'aF', 'u', 'ov', 'dwell', 'spark']) if (k in s && !Number.isFinite(s[k])) { add('err', '<b>' + p + k + '</b> ist ungültig.'); fatal = true; }
+    if (s.dRaw <= s.dFin) { add('err', '<b>' + p + 'Roh-Ø muss größer als Fertig-Ø sein.</b>'); fatal = true; }
+    if (s.zA === s.zE) { add('err', '<b>' + p + 'Schleifbereich hat die Länge 0.</b>'); fatal = true; }
+  });
   if (fatal) return { L, fatal };
 
-  const vc = Math.PI * o.D * o.n / 60000;
-  if (vc > o.vmax) add('err', '<b>Schnittgeschwindigkeit ' + de(vc, 1) + ' m/s über dem zulässigen Wert ' + de(o.vmax, 0) + ' m/s.</b> Berstgefahr. Höchstens n = ' + Math.floor(o.vmax * 60000 / (Math.PI * o.D)) + ' 1/min.');
-  else add('ok', '<b>vc = ' + de(vc, 1) + ' m/s</b> (zulässig ' + de(o.vmax, 0) + ' m/s).');
+  const vc = Math.PI * g.D * g.n / 60000;
+  if (vc > g.vmax) add('err', '<b>vc = ' + de(vc, 1) + ' m/s über zulässigen ' + de(g.vmax, 0) + ' m/s.</b> Berstgefahr. Höchstens n = ' + Math.floor(g.vmax * 60000 / (Math.PI * g.D)) + ' 1/min.');
+  else add('ok', '<b>vc = ' + de(vc, 1) + ' m/s</b> (zulässig ' + de(g.vmax, 0) + ' m/s).');
+  if (g.L > +g.sw) add('err', '<b>Werkstück ' + de(g.L, 0) + ' mm länger als die Spitzenweite ' + g.sw + ' mm.</b>');
+  const dMax = Math.max(g.dRest, ...grind().map(s => s.dRaw));
+  if (dMax > 350) add('err', '<b>Ø ' + de(dMax, 1) + ' mm</b> größer als 2 × Spitzenhöhe 175 mm.');
+  grind().forEach(s => { const { zmax, zmin } = zr(s); if (zmax > 0 || zmin < -g.L) add('err', '<b>Schritt ' + (state.steps.indexOf(s) + 1) + ': Schleifbereich liegt außerhalb des Werkstücks</b> (Z0 bis Z-' + de(g.L, 0) + ').'); });
 
-  if (!cyl) {
-    if (o.a <= 0) { add('err', '<b>Aufmaß</b> ist 0, es gibt nichts zu schleifen.'); return { L, fatal: true }; }
-    if (o.aF > o.a) add('warn', '<b>Schlichtaufmaß</b> größer als Gesamtaufmaß, es wird nur geschlichtet.');
-    if (o.cf > o.B) add('err', '<b>Querzustellung Schruppen ' + de(o.cf) + ' mm größer als Scheibenbreite.</b> Es bleiben ungeschliffene Streifen.');
-    else if (o.cf > 0.75 * o.B) add('warn', '<b>Querzustellung Schruppen</b> über 3/4 der Scheibenbreite, Kanten der Scheibe werden stark belastet.');
-    if (o.cfF > o.B) add('err', '<b>Querzustellung Schlichten größer als Scheibenbreite.</b>');
-    else if (o.cfF > 0.5 * o.B) add('warn', '<b>Querzustellung Schlichten</b> über B/2, Oberfläche wird streifig. Richtwert B/4 bis B/3.');
-    if (o.zR > 0.05) add('warn', '<b>Zustellung Schruppen ' + de(o.zR, 3) + ' mm</b> ist hoch. Richtwert Pendelschleifen 0,005 bis 0,05 mm.');
-    if (o.zF > 0.01) add('warn', '<b>Zustellung Schlichten ' + de(o.zF, 3) + ' mm</b> ist hoch. Richtwert 0,002 bis 0,01 mm.');
-    const ft = o.fx / 1000; if (ft > 35 || ft < 3) add('warn', '<b>Tischgeschwindigkeit ' + de(ft, 1) + ' m/min</b> außerhalb üblicher 5 bis 30 m/min.');
-    if (o.ox < 5) add('warn', '<b>Überlauf X</b> unter 5 mm, Scheibe kann am Umkehrpunkt noch im Material stehen.');
-  } else {
-    const st = (o.dRaw - o.dFin) / 2;
-    if (st <= 0) { add('err', '<b>Roh-Ø muss größer als Fertig-Ø sein.</b>'); return { L, fatal: true }; }
-    if (o.zA === o.zE) { add('err', '<b>Schleifbereich</b> hat die Länge 0.'); return { L, fatal: true }; }
-    if (o.aF > st) add('warn', '<b>Schlichtaufmaß</b> größer als Aufmaß, es wird nur geschlichtet.');
-    if (st > 0.5) add('warn', '<b>Aufmaß ' + de(st, 3) + ' mm radial</b> ist für Schleifen sehr viel. Vorbearbeitung prüfen.');
-    const vw = Math.PI * o.dRaw * o.nw / 60000, q = vc / vw;
-    if (q < 60 || q > 125) add('warn', '<b>Geschwindigkeitsverhältnis q = ' + de(q, 0) + '</b> (vc/vw). Richtwert Außenrundschleifen 60 bis 125.');
-    else add('ok', '<b>q = ' + de(q, 0) + '</b>, Werkstück vw = ' + de(vw * 60, 1) + ' m/min.');
-    const len = Math.abs(o.zA - o.zE);
-    if (o.mode === 'trav') {
-      if (o.zRc > 0.03) add('warn', '<b>Zustellung Schruppen ' + de(o.zRc, 3) + ' mm radial</b> ist hoch. Richtwert 0,005 bis 0,03 mm.');
-      if (o.zF > 0.01) add('warn', '<b>Zustellung Schlichten</b> über 0,01 mm radial.');
-      const fr = o.fz / o.nw, ff = o.fzF / o.nw;
-      if (fr > o.B) add('err', '<b>Längsvorschub Schruppen ' + de(fr) + ' mm/U größer als Scheibenbreite.</b> Spirale bleibt stehen. Maximal ' + de(o.B * 0.75 * o.nw, 0) + ' mm/min.');
-      else if (fr > 0.8 * o.B) add('warn', '<b>Längsvorschub Schruppen ' + de(fr) + ' mm/U</b> über 0,8 B. Richtwert 1/2 bis 3/4 B.');
-      else add('ok', '<b>Längsvorschub Schruppen ' + de(fr) + ' mm/U</b> = ' + de(fr / o.B) + ' B.');
-      if (ff > 0.4 * o.B) add('warn', '<b>Längsvorschub Schlichten ' + de(ff) + ' mm/U</b> über 0,4 B. Richtwert 1/4 bis 1/3 B.');
-      else add('ok', '<b>Längsvorschub Schlichten ' + de(ff) + ' mm/U</b> = ' + de(ff / o.B) + ' B.');
-      if (len < o.B - 2 * o.u) add('warn', '<b>Schleifbereich kürzer als Scheibe minus Überlauf.</b> Einstechschleifen ist hier sinnvoller.');
-      if (o.u > o.B / 2) add('warn', '<b>Überlauf</b> größer als B/2, Enden werden schwächer geschliffen (konisch).');
+  state.steps.forEach((s, i) => {
+    if (s.t === 'dress') return;
+    const p = 'Schritt ' + (i + 1) + ': ', st = (s.dRaw - s.dFin) / 2, len = Math.abs(s.zA - s.zE);
+    if (st > 0.5) add('warn', '<b>' + p + 'Aufmaß ' + de(st, 3) + ' mm radial</b> ist für Schleifen sehr viel.');
+    if (s.aF > st) add('warn', '<b>' + p + 'Schlichtaufmaß</b> größer als Aufmaß, es wird nur geschlichtet.');
+    const vw = Math.PI * s.dRaw * s.nw / 60000, q = vc / vw;
+    if (q < 60 || q > 125) add('warn', '<b>' + p + 'q = ' + de(q, 0) + '</b> (vc/vw). Richtwert 60 bis 125, Werkstückdrehzahl anpassen: ca. ' + de(vc * 60000 / (90 * Math.PI * s.dRaw), 0) + ' 1/min.');
+    if (s.t === 'trav') {
+      if (s.zR > 0.03) add('warn', '<b>' + p + 'Zustellung Schruppen ' + de(s.zR, 3) + ' mm</b> radial ist hoch. Richtwert 0,005 bis 0,03.');
+      if (s.zF > 0.01) add('warn', '<b>' + p + 'Zustellung Schlichten</b> über 0,01 mm radial.');
+      const fr = s.fz / s.nw, ff = s.fzF / s.nw;
+      if (fr > g.B) add('err', '<b>' + p + 'Längsvorschub ' + de(fr) + ' mm/U größer als Scheibenbreite.</b> Maximal ' + de(g.B * 0.75 * s.nw, 0) + ' mm/min.');
+      else if (fr > 0.8 * g.B) add('warn', '<b>' + p + 'Längsvorschub Schruppen ' + de(fr) + ' mm/U</b> über 0,8 B. Richtwert 1/2 bis 3/4 B.');
+      if (ff > 0.4 * g.B) add('warn', '<b>' + p + 'Längsvorschub Schlichten ' + de(ff) + ' mm/U</b> über 0,4 B. Richtwert 1/4 bis 1/3 B.');
+      if (len < g.B - 2 * s.u) add('warn', '<b>' + p + 'Schleifbereich kürzer als Scheibe minus Überlauf.</b> Einstechen ist hier sinnvoller.');
+      if (s.u > g.B / 2) add('warn', '<b>' + p + 'Überlauf</b> größer als B/2, die Enden werden konisch.');
     } else {
-      if (o.ov >= o.B) add('err', '<b>Überdeckung</b> muss kleiner als die Scheibenbreite sein.');
-      if (len < o.B) add('info', 'Schleifbereich ist schmaler als die Scheibe: die Scheibe schleift ' + de(o.B - len) + ' mm über den Bereich hinaus. Absätze prüfen.');
-      const tr = 2 * st / o.pR * 60; if (o.pR > 3) add('warn', '<b>Einstechvorschub Schruppen</b> über 3 mm/min (Ø) ist hoch.');
-      add('info', 'Ein Schrupp-Einstich dauert ca. ' + tfmt(tr) + ' min.');
+      if (s.ov >= g.B) add('err', '<b>' + p + 'Überdeckung</b> muss kleiner als die Scheibenbreite sein.');
+      if (s.pR > 3) add('warn', '<b>' + p + 'Einstechvorschub Schruppen</b> über 3 mm/min (Ø) ist hoch.');
     }
-    if (!o.wOn || !o.wOff) add('warn', '<b>Werkstückantrieb:</b> Ein-/Aus-Code fehlt, im Programm steht nur ein Kommentar. Code aus dem Maschinenhandbuch eintragen.');
-    if (o.ctrl === 'fanuc') add('info', 'Fanuc Rundschleifen: Programm ist für G-Code-System A (G98 = mm/min, keine G90/G94). Bei System B/C stattdessen G90 G94 verwenden.');
-  }
-  if (o.dressN > 0 || o.dressFin) add('info', 'Abrichten ruft <b>' + esc(o.dressCall || POST[o.ctrl].call) + '</b> auf. Das Unterprogramm muss auf der Maschine existieren und die Scheibenkorrektur nachführen.');
-  return { L, fatal: false };
+  });
+  if (state.steps.some(s => s.t === 'dress' || s.dressFin)) add('info', 'Abrichten ruft <b>' + esc(g.dressCall || 'M98 P9000') + '</b> auf. Im Pictogramm-Betrieb nimmst du dafür das Abricht-Pictogramm der Maschine.');
+  const miss = ['wheelOn', 'wheelOff', 'wOn', 'wOff'].filter(k => !g[k]);
+  if (miss.length) add('info', 'ISO-Programm: Spindel- und Werkstückantrieb-Codes sind nicht eingetragen, dort stehen nur Kommentare. Für das Einrichteblatt spielt das keine Rolle.');
+  return { L, fatal };
 }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/* ---------- G-Code-Parser ---------- */
-function parse(code, o) {
-  const segs = [], pos = { X: null, Y: null, Z: null }, notes = [];
-  let g = 0, abs = true, f = 0, T = 0, calls = 0, end = false;
+/* ---------- Parser ---------- */
+function parse(code) {
+  const segs = [], pos = { X: null, Z: null }, notes = [];
+  let g = 0, f = 0, T = 0, calls = 0, end = false; const rapid = state.g.rapid;
   const lines = code.split(/\r?\n/);
   for (let i = 0; i < lines.length && !end; i++) {
     let s = lines[i].replace(/\(.*?\)/g, '').replace(/;.*$/, '').trim().toUpperCase();
     if (!s || s === '%' || /^O\d+/.test(s)) continue;
     s = s.replace(/^N\d+\s*/, '');
-    if (/M98|^L\d+|^L[A-Z_]|O<[^>]*>\s*CALL|^CALL\b/.test(s)) { calls++; segs.push({ k: 'call', line: i, t0: T, t: 0, a: { ...pos }, b: { ...pos } }); continue; }
+    if (/M98|\bG65\b/.test(s)) { calls++; segs.push({ k: 'call', line: i, t0: T, t: 0, a: { ...pos }, b: { ...pos } }); continue; }
     const w = {}, gs = [];
     for (const m of s.matchAll(/([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) { if (m[1] === 'G') gs.push(parseFloat(m[2])); else if (!(m[1] in w)) w[m[1]] = parseFloat(m[2]); }
     if (/\bM0?2\b|M30/.test(s)) end = true;
-    if (gs.includes(90)) abs = true; if (gs.includes(91)) abs = false;
-    if (gs.includes(4)) {
-      let d = 0;
-      if (o.ctrl === 'fanuc') d = w.P != null ? w.P / 1000 : (w.X ?? w.U ?? 0);
-      else if (o.ctrl === 'sinu') d = w.F ?? 0; else d = w.P ?? 0;
-      segs.push({ k: 'dw', line: i, t0: T, t: d, a: { ...pos }, b: { ...pos } }); T += d; continue;
-    }
+    if (gs.includes(4)) { const d = w.P != null ? w.P / 1000 : (w.X ?? w.U ?? 0); segs.push({ k: 'dw', line: i, t0: T, t: d, a: { ...pos }, b: { ...pos } }); T += d; continue; }
     for (const x of gs) if ([0, 1, 2, 3].includes(x)) { g = x; if (x > 1) notes.push('Kreisbogen G' + x + ' in Zeile ' + (i + 1) + ' wird als Gerade simuliert.'); }
     if (w.F != null) f = w.F;
     const b = { ...pos }; let mv = false;
-    for (const k of ['X', 'Y', 'Z']) if (w[k] != null) { b[k] = abs ? w[k] : (pos[k] ?? 0) + w[k]; mv = true; }
+    if (w.X != null) { b.X = w.X; mv = true; } if (w.U != null) { b.X = (pos.X ?? 0) + w.U; mv = true; }
+    if (w.Z != null) { b.Z = w.Z; mv = true; } if (w.W != null) { b.Z = (pos.Z ?? 0) + w.W; mv = true; }
     if (!mv) continue;
-    const a = { ...pos }; for (const k of ['X', 'Y', 'Z']) if (a[k] == null) a[k] = b[k];
-    let len;
-    if (o.mode === 'surf') len = Math.hypot((b.X ?? 0) - (a.X ?? 0), (b.Y ?? 0) - (a.Y ?? 0), (b.Z ?? 0) - (a.Z ?? 0));
-    else len = Math.hypot((b.X ?? 0) - (a.X ?? 0), (b.Z ?? 0) - (a.Z ?? 0));
-    const rapid = g === 0;
-    let t = rapid ? len / o.rapid * 60 : (f > 0 ? len / f * 60 : 0);
-    if (!rapid && !(f > 0) && len > 0) notes.push('Kein Vorschub F vor Zeile ' + (i + 1) + '.');
-    segs.push({ k: rapid ? 'r' : 'f', line: i, t0: T, t, a, b, f });
+    const a = { X: pos.X ?? b.X, Z: pos.Z ?? b.Z };
+    const len = Math.hypot((b.X ?? 0) - (a.X ?? 0), (b.Z ?? 0) - (a.Z ?? 0));
+    const t = g === 0 ? len / rapid * 60 : (f > 0 ? len / f * 60 : 0);
+    if (g !== 0 && !(f > 0) && len > 0) notes.push('Kein Vorschub F vor Zeile ' + (i + 1) + '.');
+    segs.push({ k: g === 0 ? 'r' : 'f', line: i, t0: T, t, a, b, f });
     T += t; Object.assign(pos, b);
   }
   return { segs, T, lines, calls, notes: [...new Set(notes)].slice(0, 6) };
 }
 
-/* ---------- Materialmodell ---------- */
-function makeModel(o) {
-  const M = { o, coll: [], maxCut: 0, under: false };
-  if (o.mode === 'surf') {
-    M.nx = Math.min(300, Math.max(60, Math.round(o.L * 2))); M.ny = Math.max(12, Math.min(180, Math.round(M.nx * o.W / o.L)));
-    M.cx = o.L / M.nx; M.cy = o.W / M.ny; M.H = new Float32Array(M.nx * M.ny).fill(o.a); M.R = o.D / 2;
-    M.h = Math.min(M.cx, M.cy) / 2;
-    M.cut = (x, y, z, rapid, line) => {
-      const R = M.R, d = o.a - z; if (d <= 0) return;
-      const dxm = Math.min(R, Math.sqrt(2 * R * d + 1e-9));
-      const i0 = Math.max(0, Math.floor((x - dxm) / M.cx)), i1 = Math.min(M.nx - 1, Math.floor((x + dxm) / M.cx));
-      const j0 = Math.max(0, Math.floor((y - o.B / 2) / M.cy)), j1 = Math.min(M.ny - 1, Math.floor((y + o.B / 2) / M.cy - 1e-9));
-      if (i1 < i0 || j1 < j0) return;
-      for (let i = i0; i <= i1; i++) {
-        const dx = (i + 0.5) * M.cx - x; if (Math.abs(dx) >= R) continue;
-        const h = z + R - Math.sqrt(R * R - dx * dx);
-        for (let j = j0; j <= j1; j++) {
-          const yc = (j + 0.5) * M.cy; if (Math.abs(yc - y) > o.B / 2) continue;
-          const k = j * M.nx + i, c = M.H[k] - h;
-          if (c > 0) { if (rapid && c > 1e-4) M.hitR(line); else if (c > M.maxCut) M.maxCut = c; M.H[k] = h; if (h < -5e-4) M.under = true; }
-        }
-      }
-    };
-  } else {
-    const { zmax, zmin } = cylRange(o);
-    M.zmin = zmin; M.zmax = zmax; M.n = Math.min(400, Math.max(40, Math.round((zmax - zmin) * 3)));
-    M.c = (zmax - zmin) / M.n; M.Rp = new Float32Array(M.n).fill(o.dRaw / 2); M.h = M.c / 2;
-    M.cut = (x, y, z, rapid, line) => {
-      const r = x / 2; if (r >= o.dRaw / 2) return;
-      const i0 = Math.max(0, Math.floor((z - o.B / 2 - zmin) / M.c)), i1 = Math.min(M.n - 1, Math.floor((z + o.B / 2 - zmin) / M.c));
-      for (let i = i0; i <= i1; i++) {
-        const zc = zmin + (i + 0.5) * M.c; if (Math.abs(zc - z) > o.B / 2) continue;
-        const c = M.Rp[i] - r;
-        if (c > 0) { if (rapid && c > 1e-4) M.hitR(line); else if (c > M.maxCut) M.maxCut = c; M.Rp[i] = r; if (r < o.dFin / 2 - 5e-4) M.under = true; }
-      }
-    };
-  }
-  M.hitR = line => { if (!M.coll.includes(line) && M.coll.length < 20) M.coll.push(line); };
+/* ---------- Werkstückmodell ---------- */
+function makeModel() {
+  const g = state.g, M = { coll: [], shoulder: [], maxCut: 0, under: [] };
+  M.n = Math.min(1200, Math.max(100, Math.round(g.L * 4))); M.c = g.L / M.n; M.z0 = -g.L;
+  M.R = new Float32Array(M.n).fill(g.dRest / 2); M.fin = new Float32Array(M.n).fill(-1); M.zone = new Int16Array(M.n).fill(-1);
+  state.steps.forEach((s, si) => { if (s.t === 'dress') return; const { zmax, zmin } = zr(s);
+    for (let i = 0; i < M.n; i++) { const zc = M.z0 + (i + 0.5) * M.c; if (zc >= zmin && zc <= zmax) { M.R[i] = Math.max(M.zone[i] >= 0 ? M.R[i] : 0, s.dRaw / 2); M.fin[i] = M.fin[i] < 0 ? s.dFin / 2 : Math.min(M.fin[i], s.dFin / 2); M.zone[i] = si; } } });
+  M.R0 = M.R.slice();
+  const add = (arr, v) => { if (!arr.includes(v) && arr.length < 20) arr.push(v); };
+  M.cut = (x, z, rapid, line) => {
+    const r = x / 2, i0 = Math.max(0, Math.floor((z - g.B / 2 - M.z0) / M.c)), i1 = Math.min(M.n - 1, Math.floor((z + g.B / 2 - M.z0) / M.c));
+    for (let i = i0; i <= i1; i++) {
+      const zc = M.z0 + (i + 0.5) * M.c; if (Math.abs(zc - z) > g.B / 2) continue;
+      const c = M.R[i] - r; if (c <= 0) continue;
+      if (rapid && c > 1e-4) add(M.coll, line);
+      else { if (M.zone[i] < 0 && c > 1e-4) add(M.shoulder, line); if (c > M.maxCut) M.maxCut = c; }
+      M.R[i] = r;
+      if (M.zone[i] >= 0 && r < M.fin[i] - 5e-4) add(M.under, line);
+    }
+  };
   M.apply = (s, fa, fb) => {
-    if (s.k !== 'r' && s.k !== 'f') return;
-    const a = s.a, b = s.b; if (a.X == null || a.Z == null || (o.mode === 'surf' && a.Y == null)) return;
-    const P = f => ({ X: a.X + (b.X - a.X) * f, Y: (a.Y ?? 0) + ((b.Y ?? 0) - (a.Y ?? 0)) * f, Z: a.Z + (b.Z - a.Z) * f });
-    const p0 = P(fa), p1 = P(fb);
-    const dist = o.mode === 'surf' ? Math.hypot(p1.X - p0.X, p1.Y - p0.Y) : Math.abs(p1.Z - p0.Z);
-    const n = Math.max(1, Math.ceil(dist / M.h));
-    for (let k = 1; k <= n; k++) { const f = k / n, X = p0.X + (p1.X - p0.X) * f, Y = p0.Y + (p1.Y - p0.Y) * f, Z = p0.Z + (p1.Z - p0.Z) * f;
-      if (o.mode === 'surf') M.cut(X, Y, Z, s.k === 'r', s.line); else M.cut(X, 0, Z, s.k === 'r', s.line); }
+    if ((s.k !== 'r' && s.k !== 'f') || s.a.X == null || s.a.Z == null) return;
+    const a = s.a, b = s.b, X0 = a.X + (b.X - a.X) * fa, Z0 = a.Z + (b.Z - a.Z) * fa, X1 = a.X + (b.X - a.X) * fb, Z1 = a.Z + (b.Z - a.Z) * fb;
+    const n = Math.max(1, Math.ceil(Math.abs(Z1 - Z0) / (M.c / 2)));
+    for (let k = 1; k <= n; k++) M.cut(X0 + (X1 - X0) * k / n, Z0 + (Z1 - Z0) * k / n, s.k === 'r', s.line);
   };
-  M.volume = () => {
-    if (o.mode === 'surf') { let v = 0; for (const h of M.H) v += o.a - h; return v * M.cx * M.cy; }
-    let v = 0; for (const r of M.Rp) v += Math.PI * ((o.dRaw / 2) ** 2 - r * r); return v * M.c;
-  };
+  M.volume = () => { let v = 0; for (let i = 0; i < M.n; i++) v += Math.PI * (M.R0[i] ** 2 - M.R[i] ** 2); return v * M.c; };
   return M;
 }
 
 /* ---------- Simulation ---------- */
-const S = { o: null, prog: null, M: null, si: 0, sf: 0, T: 0, playing: false, speed: 1 };
-function simReset() { S.M = makeModel(S.o); S.si = 0; S.sf = 0; S.T = 0; }
+const S = { prog: null, M: null, si: 0, sf: 0, T: 0, playing: false };
+function simReset() { S.M = makeModel(); S.si = 0; S.sf = 0; S.T = 0; }
 function advanceTo(T) {
-  const segs = S.prog.segs;
-  if (T < S.T - 1e-9) simReset();
+  const segs = S.prog.segs; if (T < S.T - 1e-9) simReset();
   while (S.si < segs.length) {
-    const s = segs[S.si];
-    const fe = s.t > 0 ? Math.min(1, Math.max(0, (T - s.t0) / s.t)) : (T >= s.t0 ? 1 : 0);
+    const s = segs[S.si], fe = s.t > 0 ? Math.min(1, Math.max(0, (T - s.t0) / s.t)) : (T >= s.t0 ? 1 : 0);
     if (fe > S.sf) S.M.apply(s, S.sf, fe);
     if (fe >= 1) { S.si++; S.sf = 0; } else { S.sf = Math.max(S.sf, fe); break; }
   }
@@ -571,7 +491,7 @@ function curPos() {
   const segs = S.prog.segs; if (!segs.length) return null;
   const s = segs[Math.min(S.si, segs.length - 1)], f = S.si >= segs.length ? 1 : S.sf;
   const L = (p, q) => p == null ? q : q == null ? p : p + (q - p) * f;
-  return { X: L(s.a.X, s.b.X), Y: L(s.a.Y, s.b.Y), Z: L(s.a.Z, s.b.Z), s };
+  return { X: L(s.a.X, s.b.X), Z: L(s.a.Z, s.b.Z), s };
 }
 
 /* ---------- Zeichnen ---------- */
@@ -581,104 +501,59 @@ const css = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle
 function prep(cv) {
   const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
-  const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px Inter,sans-serif'; return { g, w, h };
 }
-function col() { return { ink: css('--ink'), mut: css('--mut'), sl: css('--sl'), red: css('--red'), raw: css('--raw'), line: css('--line'), pan: css('--pan'), bg: css('--bg') }; }
-function rgb(c) { const d = document.createElement('canvas').getContext('2d'); d.fillStyle = c; const v = d.fillStyle; if (v[0] === '#') return [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)); const m = v.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; }
-let off = null;
 function draw() {
   if (!S.prog || !S.M) return;
-  const o = S.o, K = col(), p = curPos();
-  if (o.mode === 'surf') drawSurf(o, K, p); else drawCyl(o, K, p);
-  readout(p);
-}
-function drawSurf(o, K, p) {
-  $('t1').textContent = 'Draufsicht X/Y: Abtrag und Bahn'; $('t2').textContent = 'Schnitt X/Z an der Scheibenmitte (Z überhöht)';
-  let { g, w, h } = prep(C1); const M = S.M;
-  const x0 = -o.ox - 5, x1 = o.L + o.ox + 5, y0 = -o.B / 2 - 4, y1 = o.W + o.B / 2 + 4;
-  const sc = Math.min((w - 20) / (x1 - x0), (h - 20) / (y1 - y0)), ox = (w - (x1 - x0) * sc) / 2, oy = (h - (y1 - y0) * sc) / 2;
-  const X = x => ox + (x - x0) * sc, Y = y => h - oy - (y - y0) * sc;
-  if (!off || off.width !== M.nx || off.height !== M.ny) { off = document.createElement('canvas'); off.width = M.nx; off.height = M.ny; }
-  const og = off.getContext('2d'), im = og.createImageData(M.nx, M.ny), cr = rgb(K.raw), cs = rgb(K.sl), cR = rgb(K.red);
-  for (let j = 0; j < M.ny; j++) for (let i = 0; i < M.nx; i++) {
-    const v = M.H[j * M.nx + i], t = Math.max(0, Math.min(1, (o.a - v) / o.a)), k = ((M.ny - 1 - j) * M.nx + i) * 4;
-    const c = v < -5e-4 ? cR : [0, 1, 2].map(q => cr[q] + (cs[q] - cr[q]) * t);
-    im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255;
+  const K = { ink: css('--ink'), mut: css('--mut'), sl: css('--sl'), red: css('--red'), raw: css('--raw'), bg: css('--bg') };
+  const g0 = state.g, M = S.M, p = curPos();
+  // Übersicht
+  let { g, w, h } = prep(C1);
+  const z0 = -g0.L - g0.B / 2 - 10, z1 = g0.B / 2 + 10, rMax = Math.max(...M.R0), pad = 22;
+  const sx = (w - 2 * pad) / (z1 - z0), sr = Math.min(sx * 3, (h - 2 * pad) / (rMax * 2.2));
+  const ZX = z => pad + (z - z0) * sx, axis = h - pad - 4, RY = r => axis - r * sr;
+  g.strokeStyle = K.mut; g.setLineDash([8, 3, 2, 3]); g.beginPath(); g.moveTo(ZX(z0), axis); g.lineTo(ZX(z1), axis); g.stroke(); g.setLineDash([]);
+  g.fillStyle = K.raw; g.beginPath(); g.moveTo(ZX(M.z0), axis);
+  for (let i = 0; i < M.n; i++) { g.lineTo(ZX(M.z0 + i * M.c), RY(M.R[i])); g.lineTo(ZX(M.z0 + (i + 1) * M.c), RY(M.R[i])); }
+  g.lineTo(ZX(0), axis); g.closePath(); g.fill();
+  for (let i = 0; i < M.n; i++) if (M.zone[i] >= 0) { const done = M.R[i] <= M.fin[i] + 1e-3; g.fillStyle = done ? K.sl : K.ink; g.globalAlpha = done ? 1 : .25; g.fillRect(ZX(M.z0 + i * M.c), RY(M.R[i]), M.c * sx + .6, 3); g.globalAlpha = 1; }
+  state.steps.forEach((s, i) => { if (s.t === 'dress') return; const { zmax, zmin } = zr(s); g.fillStyle = K.red; g.font = '600 13px Inter,sans-serif'; g.fillText(String(i + 1), ZX((zmax + zmin) / 2) - 4, Math.max(14, RY(s.dRaw / 2) - 8)); });
+  g.font = '12px Inter,sans-serif'; g.fillStyle = K.mut; g.fillText('Z0', ZX(0) - 8, h - 4); g.fillText('Z-' + de(g0.L, 0), ZX(-g0.L) - 14, h - 4);
+  if (p && p.X != null && p.Z != null) {
+    const bot = RY(p.X / 2), inC = S.prog.segs.length && p.s.k === 'f' && p.X / 2 < (M.R0[Math.max(0, Math.min(M.n - 1, Math.floor((p.Z - M.z0) / M.c)))] + 1e-3);
+    g.fillStyle = K.ink; g.globalAlpha = .5; g.fillRect(ZX(p.Z - g0.B / 2), 0, g0.B * sx, Math.max(0, bot)); g.globalAlpha = 1;
+    g.strokeStyle = inC ? K.red : K.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(ZX(p.Z - g0.B / 2), bot); g.lineTo(ZX(p.Z + g0.B / 2), bot); g.stroke(); g.lineWidth = 1;
   }
-  og.putImageData(im, 0, 0); g.imageSmoothingEnabled = false;
-  g.drawImage(off, X(0), Y(o.W), o.L * sc, o.W * sc);
-  g.strokeStyle = K.ink; g.lineWidth = 1; g.strokeRect(X(0), Y(o.W), o.L * sc, o.W * sc);
-  g.strokeStyle = K.mut; g.globalAlpha = .35; g.beginPath();
-  for (const s of S.prog.segs) if (s.k === 'f' && s.a.X != null && s.a.Y != null) { g.moveTo(X(s.a.X), Y(s.a.Y)); g.lineTo(X(s.b.X), Y(s.b.Y)); }
-  g.stroke(); g.globalAlpha = 1;
-  if (p && p.X != null && p.Y != null) {
-    const inC = p.Z != null && p.Z < o.a;
-    g.fillStyle = K.ink; g.globalAlpha = .12; g.fillRect(X(p.X - o.D / 2), Y(p.Y + o.B / 2), o.D * sc, o.B * sc); g.globalAlpha = 1;
-    g.strokeStyle = inC ? K.red : K.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(X(p.X), Y(p.Y - o.B / 2)); g.lineTo(X(p.X), Y(p.Y + o.B / 2)); g.stroke();
-  }
-  g.fillStyle = K.mut; g.font = '12px Inter,sans-serif'; g.fillText('X →', w - 32, h - 6); g.fillText('Y ↑', 6, 14);
-  // Schnitt
+  // Detail
   ({ g, w, h } = prep(C2));
-  const zlo = -o.a * 0.35, zhi = o.a * 1.7, pad = 26;
-  const sx = (w - 2 * pad) / (x1 - x0), sz = (h - 2 * pad) / (zhi - zlo);
-  const XX = x => pad + (x - x0) * sx, ZZ = z => h - pad - (z - zlo) * sz;
-  const j = p && p.Y != null ? Math.max(0, Math.min(M.ny - 1, Math.floor(p.Y / M.cy))) : Math.floor(M.ny / 2);
-  g.fillStyle = K.raw; g.beginPath(); g.moveTo(XX(0), ZZ(zlo));
-  for (let i = 0; i < M.nx; i++) { g.lineTo(XX(i * M.cx), ZZ(Math.max(zlo, M.H[j * M.nx + i]))); g.lineTo(XX((i + 1) * M.cx), ZZ(Math.max(zlo, M.H[j * M.nx + i]))); }
-  g.lineTo(XX(o.L), ZZ(zlo)); g.closePath(); g.fill();
-  g.setLineDash([5, 4]); g.strokeStyle = K.sl; g.lineWidth = 1.5; g.beginPath(); g.moveTo(XX(0), ZZ(0)); g.lineTo(XX(o.L), ZZ(0)); g.stroke();
-  g.strokeStyle = K.mut; g.lineWidth = 1; g.beginPath(); g.moveTo(XX(0), ZZ(o.a)); g.lineTo(XX(o.L), ZZ(o.a)); g.stroke(); g.setLineDash([]);
-  g.fillStyle = K.mut; g.font = '12px Inter,sans-serif';
-  g.fillText('Roh +' + de(o.a, 3), XX(o.L) + 4 > w - 70 ? w - 70 : XX(o.L) + 4, ZZ(o.a) - 3); g.fillStyle = K.sl; g.fillText('Fertig Z0', 4, ZZ(0) - 3);
+  const zc = p && p.Z != null ? p.Z : -g0.L / 2;
+  let sIdx = -1, best = 1e9;
+  state.steps.forEach((s, i) => { if (s.t === 'dress') return; const { zmax, zmin } = zr(s); const d = zc > zmax ? zc - zmax : zc < zmin ? zmin - zc : 0; if (d < best) { best = d; sIdx = i; } });
+  if (sIdx < 0) return readout(p);
+  const s = state.steps[sIdx], st = (s.dRaw - s.dFin) / 2, rF = s.dFin / 2, rR = s.dRaw / 2, { zmax, zmin } = zr(s);
+  $('t2').textContent = 'Detail Schritt ' + (sIdx + 1) + ': ' + NAME[s.t] + ' Ø' + fmt(s.dFin) + ' (radial überhöht)';
+  const a0 = zmin - g0.B / 2 - 6, a1 = zmax + g0.B / 2 + 6, rlo = rF - st * 0.7, rhi = rR + st * 2.2 + g0.s;
+  const dx = (w - 2 * pad) / (a1 - a0), dr = (h - 2 * pad) / (rhi - rlo), DX = z => pad + (z - a0) * dx, DY = r => h - pad - (r - rlo) * dr;
+  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  g.fillStyle = K.raw; g.beginPath(); g.moveTo(DX(a0), h);
+  for (let i = 0; i < M.n; i++) { const z = M.z0 + i * M.c; if (z + M.c < a0 || z > a1) continue; const y = Math.max(-10, DY(M.R[i])); g.lineTo(DX(z), y); g.lineTo(DX(z + M.c), y); }
+  g.lineTo(DX(a1), h); g.closePath(); g.fill();
+  for (let i = 0; i < M.n; i++) { const z = M.z0 + i * M.c; if (z + M.c < a0 || z > a1) continue; if (M.zone[i] >= 0 && M.R[i] < M.fin[i] - 5e-4) { g.fillStyle = K.red; g.fillRect(DX(z), DY(M.R[i]), M.c * dx + 1, 4); } }
+  g.setLineDash([5, 4]); g.strokeStyle = K.sl; g.lineWidth = 1.5; g.beginPath(); g.moveTo(DX(a0), DY(rF)); g.lineTo(DX(a1), DY(rF)); g.stroke();
+  g.strokeStyle = K.mut; g.lineWidth = 1; g.beginPath(); g.moveTo(DX(a0), DY(rR)); g.lineTo(DX(a1), DY(rR)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = K.sl; g.fillText('Fertig Ø' + fmt(s.dFin), 4, DY(rF) + 14); g.fillStyle = K.mut; g.fillText('Roh Ø' + fmt(s.dRaw), 4, DY(rR) - 4);
+  g.fillText('Z' + fmt(zmin), DX(zmin) - 14, h - 4); g.fillText('Z' + fmt(zmax), DX(zmax) - 14, h - 4);
   if (p && p.X != null && p.Z != null) {
-    const R = o.D / 2; g.fillStyle = K.ink; g.globalAlpha = .55; g.beginPath(); let first = true;
-    for (let px = Math.max(0, XX(p.X - R)); px <= Math.min(w, XX(p.X + R)); px += 2) {
-      const dx = (px - pad) / sx + x0 - p.X; const z = p.Z + R - Math.sqrt(Math.max(0, R * R - dx * dx));
-      const py = Math.max(-5, ZZ(z)); if (first) { g.moveTo(px, -5); first = false; } g.lineTo(px, py);
-    }
-    g.lineTo(Math.min(w, XX(p.X + R)), -5); g.closePath(); g.fill(); g.globalAlpha = 1;
-    if (p.Z > zhi) { g.fillStyle = K.ink; g.fillText('Scheibe oben, Z ' + fmt(p.Z), Math.min(w - 130, Math.max(4, XX(p.X) - 50)), 14); }
-  }
-  g.fillStyle = K.mut; g.fillText('Y-Schnitt bei ' + de((j + 0.5) * M.cy, 1) + ' mm', w - 140, h - 6);
-}
-function drawCyl(o, K, p) {
-  $('t1').textContent = 'Längsschnitt Z/X: Profil und Scheibe (radial überhöht)'; $('t2').textContent = 'Querschnitt (maßstäblich)';
-  let { g, w, h } = prep(C1); const M = S.M;
-  const st = (o.dRaw - o.dFin) / 2, rF = o.dFin / 2, rR = o.dRaw / 2;
-  const z0 = M.zmin - o.B - 6, z1 = M.zmax + o.B + 6, rlo = rF - st * 0.6, rhi = rR + st * 2.2 + o.s;
-  const pad = 26, sx = (w - 2 * pad) / (z1 - z0), sr = (h - 2 * pad) / (rhi - rlo);
-  const ZX = z => pad + (z - z0) * sx, RY = r => h - pad - (r - rlo) * sr;
-  g.fillStyle = K.raw; g.beginPath(); g.moveTo(ZX(M.zmin), h);
-  for (let i = 0; i < M.n; i++) { g.lineTo(ZX(M.zmin + i * M.c), RY(M.Rp[i])); g.lineTo(ZX(M.zmin + (i + 1) * M.c), RY(M.Rp[i])); }
-  g.lineTo(ZX(M.zmax), h); g.closePath(); g.fill();
-  const cR = rgb(K.red); for (let i = 0; i < M.n; i++) if (M.Rp[i] < rF - 5e-4) { g.fillStyle = `rgb(${cR})`; g.fillRect(ZX(M.zmin + i * M.c), RY(M.Rp[i]), M.c * sx + 1, 3); }
-  g.setLineDash([5, 4]); g.strokeStyle = K.sl; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ZX(z0), RY(rF)); g.lineTo(ZX(z1), RY(rF)); g.stroke();
-  g.strokeStyle = K.mut; g.lineWidth = 1; g.beginPath(); g.moveTo(ZX(z0), RY(rR)); g.lineTo(ZX(z1), RY(rR)); g.stroke(); g.setLineDash([]);
-  g.fillStyle = K.sl; g.font = '12px Inter,sans-serif'; g.fillText('Fertig Ø' + fmt(o.dFin), 4, RY(rF) + 14); g.fillStyle = K.mut; g.fillText('Roh Ø' + fmt(o.dRaw), 4, RY(rR) - 4);
-  g.fillText('Z ' + fmt(M.zmin), ZX(M.zmin) - 14, h - 6); g.fillText('Z ' + fmt(M.zmax), ZX(M.zmax) - 14, h - 6);
-  if (p && p.X != null && p.Z != null) {
-    const inC = p.X / 2 < rR; g.fillStyle = K.ink; g.globalAlpha = .55;
-    const top = Math.max(-5, 0), bot = RY(p.X / 2);
-    g.fillRect(ZX(p.Z - o.B / 2), top, o.B * sx, Math.max(0, bot - top)); g.globalAlpha = 1;
-    g.strokeStyle = inC ? K.red : K.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(ZX(p.Z - o.B / 2), bot); g.lineTo(ZX(p.Z + o.B / 2), bot); g.stroke();
+    const bot = DY(p.X / 2); g.fillStyle = K.ink; g.globalAlpha = .5; g.fillRect(DX(p.Z - g0.B / 2), 0, g0.B * dx, Math.max(0, bot)); g.globalAlpha = 1;
+    g.strokeStyle = p.X / 2 < rR ? K.red : K.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(DX(p.Z - g0.B / 2), bot); g.lineTo(DX(p.Z + g0.B / 2), bot); g.stroke();
     if (bot < 0) { g.fillStyle = K.ink; g.fillText('Scheibe zurück, X ' + fmt(p.X), 6, 14); }
   }
-  // Querschnitt
-  ({ g, w, h } = prep(C2));
-  const R = o.D / 2, cur = p && p.X != null ? p.X / 2 : rR + o.s;
-  const r = (() => { const z = p && p.Z != null ? p.Z : (M.zmin + M.zmax) / 2; const i = Math.floor((z - M.zmin) / M.c); return i >= 0 && i < M.n ? M.Rp[i] : rR; })();
-  const span = 2 * rR + 2 * R + Math.max(0, cur - rR) + 10, sc = Math.min((w - 20) / span, (h - 20) / (2 * Math.max(R, rR)));
-  const cx = 10 + rR * sc + 4, cy = h / 2;
-  g.fillStyle = K.raw; g.beginPath(); g.arc(cx, cy, rR * sc, 0, 7); g.fill();
-  g.fillStyle = K.sl; g.globalAlpha = .9; g.beginPath(); g.arc(cx, cy, r * sc, 0, 7); g.fill(); g.globalAlpha = 1;
-  g.fillStyle = K.ink; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill();
-  const wx = cx + (cur + R) * sc; g.fillStyle = K.ink; g.globalAlpha = .55; g.beginPath(); g.arc(wx, cy, R * sc, 0, 7); g.fill(); g.globalAlpha = 1;
-  g.fillStyle = K.mut; g.font = '12px Inter,sans-serif'; g.fillText('Werkstück Ø' + fmt(2 * r), 6, 14);
-  g.fillStyle = K.bg; g.fillText('Scheibe', wx - 20, cy + 4);
+  g.restore();
+  readout(p);
 }
 function readout(p) {
-  const o = S.o, segs = S.prog.segs, s = p && p.s;
-  const items = [['Zeit', tfmt(S.T) + ' / ' + tfmt(S.prog.T)], ['X', p && p.X != null ? fmt(p.X) : '–'], ...(o.mode === 'surf' ? [['Y', p && p.Y != null ? fmt(p.Y) : '–']] : []), ['Z', p && p.Z != null ? fmt(p.Z) : '–'],
+  const s = p && p.s;
+  const items = [['Zeit', tfmt(S.T) + ' / ' + tfmt(S.prog.T)], ['X (Ø)', p && p.X != null ? fmt(p.X) : '–'], ['Z', p && p.Z != null ? fmt(p.Z) : '–'],
     ['Bewegung', s ? ({ r: 'Eilgang G0', f: 'Vorschub F' + fmtF(s.f || 0), dw: 'Verweilen', call: 'Abrichten' })[s.k] : '–']];
   $('read').innerHTML = items.map(([a, b]) => `<span>${a} <b>${esc(b)}</b></span>`).join('');
   const L = S.prog.lines, ln = s ? s.line : -1, from = Math.max(0, ln - 2);
@@ -686,120 +561,113 @@ function readout(p) {
   $('scrub').value = S.prog.T ? Math.round(S.T / S.prog.T * 1000) : 1000;
 }
 
+/* ---------- Einrichteblatt ---------- */
+function sheetRows(s, i, info) {
+  const g = state.g;
+  if (s.t === 'dress') return [['Aufruf', 'Abricht-Pictogramm der Maschine']];
+  const st = (s.dRaw - s.dFin) / 2, vw = Math.PI * s.dRaw * s.nw / 60000;
+  const r = [['Durchmesser Roh / Fertig', fmt(s.dRaw) + ' / ' + fmt(s.dFin) + ' mm'], ['Z Anfang / Ende', fmt(s.zA) + ' / ' + fmt(s.zE) + ' mm'],
+    ['Aufmaß radial', de(st, 4) + ' mm'], ['Werkstückdrehzahl', s.nw + ' 1/min (vw ' + de(vw * 60, 1) + ' m/min)']];
+  if (s.t === 'trav') r.push(['Zustellung Schruppen', de(s.zR, 4) + ' mm radial'], ['Schlichtaufmaß', de(s.aF, 4) + ' mm radial'], ['Zustellung Schlichten', de(s.zF, 4) + ' mm radial'],
+    ['Ausfeuerhübe', String(s.spark)], ['Tischvorschub Schruppen', s.fz + ' mm/min (' + de(s.fz / s.nw) + ' mm/U)'], ['Tischvorschub Schlichten', s.fzF + ' mm/min (' + de(s.fzF / s.nw) + ' mm/U)'],
+    ['Überlauf je Ende', de(s.u) + ' mm'], ['Zustellen', s.infMode === 'both' ? 'beide Umkehrpunkte' : 'abwechselnd'], ['Umkehrpunkte Scheibenmitte', info ? fmt(info.zHi) + ' / ' + fmt(info.zLo) : '–']);
+  else r.push(['Schlichtaufmaß', de(s.aF, 4) + ' mm radial'], ['Einstechvorschub Schruppen', de(s.pR, 3) + ' mm/min Ø'], ['Einstechvorschub Schlichten', de(s.pF, 3) + ' mm/min Ø'],
+    ['Anfahrvorschub', de(s.pA, 1) + ' mm/min Ø'], ['Verweilzeit', de(s.dwell, 1) + ' s'], ['Einstiche', info ? info.pos.length + ' bei Z ' + info.pos.map(fmt).join(' / ') : '–']);
+  if (s.dressFin) r.push(['Abrichten', 'vor dem Schlichten']);
+  return r;
+}
+let sheetText = '';
+function renderSheet(info) {
+  const g = state.g, head = 'Studer Favorit CNC, Scheibe D' + fmt(g.D) + ' x ' + fmt(g.B) + ', n ' + g.n + ' 1/min, vc ' + de(Math.PI * g.D * g.n / 60000, 1) + ' m/s, Werkstück L ' + fmt(g.L);
+  const cards = state.steps.map((s, i) => ({ s, i, rows: sheetRows(s, i, info && info[i]) }));
+  $('sheet').innerHTML = cards.map(({ s, i, rows }) => `<div class="card"><header><span class="no">${i + 1}</span><svg class="pic"><use href="#p-${s.t}"/></svg><b>${NAME[s.t]}</b></header>
+    <table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>`).join('');
+  sheetText = head + '\n\n' + cards.map(({ s, i, rows }) => (i + 1) + '. ' + NAME[s.t] + '\n' + rows.map(([a, b]) => '   ' + a + ': ' + b).join('\n')).join('\n\n');
+}
+
 /* ---------- Ablauf ---------- */
-let manual = false, gen = null;
-function generate() {
-  const o = read(); S.o = o;
-  const v = validate(o);
-  if (!v.fatal && !manual) {
-    try { gen = (o.mode === 'surf' ? genSurf : o.mode === 'trav' ? genTrav : genPlunge)(o); CODE.value = gen.code; }
-    catch (e) { v.L.unshift({ l: 'err', t: '<b>' + esc(e.message) + '</b>' }); gen = null; CODE.value = ''; }
-  } else if (v.fatal && !manual) { gen = null; CODE.value = ''; }
-  simulate(v);
+const CODE = $('code');
+let manual = false, gen = null, lastV = { L: [] }, tm = 0;
+function changed(ms = 200) { save(); stopPlay(); clearTimeout(tm); tm = setTimeout(run, ms); }
+function run() {
+  const v = validate(); lastV = v; gen = null;
+  if (!v.fatal) { try { gen = generate(); if (!manual) CODE.value = gen.code; } catch (e) { v.L.unshift({ l: 'err', t: '<b>' + esc(e.message) + '</b>' }); v.fatal = true; } }
+  if (v.fatal && !manual) CODE.value = '';
+  renderSheet(gen && gen.info);
+  simulate();
 }
-let lastV = { L: [] };
-function simulate(v) {
-  if (v) lastV = v;
-  const o = S.o;
-  if (lastV.fatal) { S.prog = null; renderChecks([]); $('stats').innerHTML = ''; clear(); return; }
-  S.prog = parse(CODE.value, o); simReset();
-  advanceTo(S.prog.T); // Endzustand berechnen
-  const M = S.M, extra = [];
-  if (M.coll.length) extra.push({ l: 'err', t: '<b>Kollision: Eilgang im Material</b> in Zeile ' + M.coll.map(l => l + 1).join(', ') + '.' });
-  if (M.under) extra.push({ l: 'err', t: '<b>Untermaß:</b> es wird unter das Fertigmaß geschliffen.' });
-  const cutMax = o.mode === 'surf' ? Math.max(o.zR, o.zF) : o.mode === 'trav' ? Math.max(o.zRc, o.zF) : Infinity;
-  if (M.maxCut > cutMax * 1.5 + 1e-4) extra.push({ l: 'warn', t: '<b>Größte Schnitttiefe ' + de(M.maxCut, 4) + ' mm</b> liegt über der eingestellten Zustellung.' });
-  const rest = o.mode === 'surf' ? Math.max(...M.H) : Math.max(...M.Rp) - o.dFin / 2;
-  if (!M.coll.length && rest > 1e-3) extra.push({ l: 'warn', t: '<b>Restaufmaß ' + de(rest, 4) + ' mm</b>: nicht die ganze Fläche erreicht das Fertigmaß.' });
-  else if (rest <= 1e-3 && !M.under) extra.push({ l: 'ok', t: '<b>Fertigmaß überall erreicht</b>, keine Kollision im Eilgang.' });
-  S.prog.notes.forEach(n => extra.push({ l: 'info', t: esc(n) }));
-  renderChecks(extra);
-  renderStats();
-  draw();
+function simulate() {
+  if (lastV.fatal && !manual) { S.prog = null; renderChecks([]); $('stats').innerHTML = ''; for (const c of [C1, C2]) prep(c); $('read').innerHTML = ''; $('cur').innerHTML = ''; return; }
+  S.prog = parse(CODE.value); simReset(); advanceTo(S.prog.T);
+  const M = S.M, ex = [], L = l => l.map(x => x + 1).join(', ');
+  if (M.coll.length) ex.push({ l: 'err', t: '<b>Kollision: Eilgang im Material</b> in Zeile ' + L(M.coll) + '.' });
+  if (M.under.length) ex.push({ l: 'err', t: '<b>Untermaß</b> an einer Schleifstelle (meist ragt die Scheibe in einen Nachbarabsatz: Überlauf oder Z-Bereich prüfen), Zeile ' + L(M.under) + '.' });
+  if (M.shoulder.length) ex.push({ l: 'err', t: '<b>Scheibe schleift neben der Schleifstelle</b> (Absatz oder Bund angeschliffen) in Zeile ' + L(M.shoulder) + '. Überlauf verkleinern oder Z-Bereich prüfen.' });
+  let rest = 0, fine = true; for (let i = 0; i < M.n; i++) if (M.zone[i] >= 0) rest = Math.max(rest, M.R[i] - M.fin[i]);
+  if (rest > 1e-3) { ex.push({ l: 'warn', t: '<b>Restaufmaß ' + de(rest, 4) + ' mm</b>: nicht jede Schleifstelle erreicht das Fertigmaß.' }); fine = false; }
+  if (fine && !M.coll.length && !M.under.length && !M.shoulder.length) ex.push({ l: 'ok', t: '<b>Alle Schleifstellen auf Fertigmaß</b>, keine Kollision, kein Absatz angeschliffen.' });
+  S.prog.notes.forEach(n => ex.push({ l: 'info', t: esc(n) }));
+  renderChecks(ex); renderStats(); draw();
 }
-function clear() { for (const c of [C1, C2]) prep(c); $('read').innerHTML = ''; $('cur').innerHTML = ''; }
-function renderChecks(extra) {
-  const all = [...lastV.L.filter(x => x.l === 'err'), ...extra.filter(x => x.l === 'err'), ...lastV.L.filter(x => x.l === 'warn'), ...extra.filter(x => x.l === 'warn'), ...lastV.L.filter(x => x.l === 'ok'), ...extra.filter(x => x.l === 'ok'), ...lastV.L.filter(x => x.l === 'info'), ...extra.filter(x => x.l === 'info')];
+function renderChecks(ex) {
+  const all = []; for (const l of ['err', 'warn', 'ok', 'info']) all.push(...lastV.L.filter(x => x.l === l), ...ex.filter(x => x.l === l));
   $('checks').innerHTML = all.map(x => `<li class="${x.l}">${x.t}</li>`).join('');
 }
 function renderStats() {
-  const o = S.o, P = S.prog, segs = P.segs;
-  let tf = 0, tr = 0, td = 0; for (const s of segs) { if (s.k === 'f') tf += s.t; else if (s.k === 'r') tr += s.t; else if (s.k === 'dw') td += s.t; }
-  const vc = Math.PI * o.D * o.n / 60000;
-  const st = [['Laufzeit', tfmt(P.T) + ' min', false], ['davon im Vorschub', tfmt(tf + td) + ' min', false],
-    ['Schnittgeschwindigkeit', de(vc, 1) + ' m/s', vc > o.vmax], ['Abtrag', de(S.M.volume(), 0) + ' mm³', false],
-    [o.mode === 'plunge' ? 'Einstiche' : 'Hübe', String(gen && !manual ? gen.strokes : segs.filter(s => s.k === 'f').length), false],
-    ['Programmzeilen', String(P.lines.length), false]];
-  if (P.calls) st.push(['Abrichtvorgänge', String(P.calls), false]);
+  const P = S.prog, g = state.g; let tf = 0; for (const s of P.segs) if (s.k !== 'r') tf += s.t;
+  const vc = Math.PI * g.D * g.n / 60000;
+  const st = [['Laufzeit', tfmt(P.T) + ' min'], ['davon im Vorschub', tfmt(tf) + ' min'], ['Schnittgeschwindigkeit', de(vc, 1) + ' m/s', vc > g.vmax],
+    ['Abtrag', de(S.M.volume(), 0) + ' mm³'], ['Pictogramme', String(state.steps.length)], ['Abrichtvorgänge', String(P.calls)]];
   $('stats').innerHTML = st.map(([a, b, bad]) => `<div class="stat${bad ? ' bad' : ''}"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
 }
 
 /* ---------- Wiedergabe ---------- */
 let last = 0;
-function speed() { const v = $('speed').value; return v === 'auto' ? Math.max(1, S.prog.T / 40) : +v; }
-function loop(t) {
-  if (!S.playing) return;
-  const dt = Math.min(0.1, (t - last) / 1000); last = t;
-  advanceTo(S.T + dt * speed()); draw();
-  if (S.T >= S.prog.T) { stop(); return; }
-  requestAnimationFrame(loop);
-}
-function stop() { S.playing = false; $('play').textContent = '▶ Abspielen'; }
+const speed = () => { const v = $('speed').value; return v === 'auto' ? Math.max(1, S.prog.T / 40) : +v; };
+function loop(t) { if (!S.playing) return; const dt = Math.min(0.1, (t - last) / 1000); last = t; advanceTo(S.T + dt * speed()); draw(); if (S.T >= S.prog.T) { stopPlay(); return; } requestAnimationFrame(loop); }
+function stopPlay() { S.playing = false; $('play').textContent = '▶ Abspielen'; }
 $('play').addEventListener('click', () => {
-  if (!S.prog || !S.prog.segs.length) return;
-  if (S.playing) { stop(); return; }
-  if (S.T >= S.prog.T - 1e-6) { simReset(); }
+  if (!S.prog || !S.prog.segs.length) return; if (S.playing) return stopPlay();
+  if (S.T >= S.prog.T - 1e-6) simReset();
   S.playing = true; $('play').textContent = '❚❚ Pause'; last = performance.now(); requestAnimationFrame(loop);
 });
-$('toStart').addEventListener('click', () => { if (!S.prog) return; stop(); simReset(); draw(); });
-$('toEnd').addEventListener('click', () => { if (!S.prog) return; stop(); advanceTo(S.prog.T); draw(); });
-$('scrub').addEventListener('input', e => { if (!S.prog) return; stop(); advanceTo(S.prog.T * e.target.value / 1000); draw(); });
+$('toStart').addEventListener('click', () => { if (!S.prog) return; stopPlay(); simReset(); draw(); });
+$('toEnd').addEventListener('click', () => { if (!S.prog) return; stopPlay(); advanceTo(S.prog.T); draw(); });
+$('scrub').addEventListener('input', e => { if (!S.prog) return; stopPlay(); advanceTo(S.prog.T * e.target.value / 1000); draw(); });
 
-/* ---------- Ereignisse ---------- */
-let tm = 0;
-const later = (fn, ms) => { clearTimeout(tm); tm = setTimeout(fn, ms); };
-function syncMode() {
-  F.dataset.mode = $('mode').value;
-  $('dressCall').placeholder = POST[$('ctrl').value].call;
-}
-F.addEventListener('input', () => { syncMode(); save(); stop(); later(generate, 200); });
-F.addEventListener('change', () => { syncMode(); save(); });
-CODE.addEventListener('input', () => { manual = true; $('manual').classList.add('on'); stop(); later(() => simulate(), 400); });
-$('regen').addEventListener('click', () => { manual = false; $('manual').classList.remove('on'); generate(); });
-$('reset').addEventListener('click', () => {
-  for (const k in DEF) { const e = $(k); if (e.type === 'checkbox') e.checked = DEF[k]; else e.value = DEF[k]; }
-  manual = false; $('manual').classList.remove('on'); syncMode(); save(); generate();
-});
-const note = t => { $('msg').textContent = t; setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 4000); };
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(CODE.value); note('In die Zwischenablage kopiert.'); }
-  catch (e) { CODE.focus(); CODE.select(); note('Text markiert: mit Strg+C kopieren.'); }
-});
+/* ---------- Ausgabe ---------- */
+const note = (id, t) => { $(id).textContent = t; setTimeout(() => { if ($(id).textContent === t) $(id).textContent = ''; }, 4000); };
+async function copy(text, id, el) { try { await navigator.clipboard.writeText(text); note(id, 'In die Zwischenablage kopiert.'); } catch (e) { if (el) { el.focus(); el.select(); } note(id, 'Kopieren nicht erlaubt: Text markieren und Strg+C.'); } }
+$('copy').addEventListener('click', () => copy(CODE.value, 'msg', CODE));
+$('copySheet').addEventListener('click', () => copy(sheetText, 'msg1'));
 let DL = null;
 if (window.claude?.use) window.claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 $('dl').addEventListener('click', async () => {
-  const o = read(), name = (asc(o.prog || 'schleifen').replace(/[^\w-]/g, '_') || 'schleifen') + '.' + POST[o.ctrl].ext;
-  if (DL) {
-    try { await DL.save({ filename: name, data: CODE.value.replace(/\n/g, '\r\n') + '\r\n' }); note(name + ' gespeichert.'); }
-    catch (e) { note('Speichern abgebrochen. Alternativ Kopieren nutzen.'); }
-    return;
-  }
-  try {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([CODE.value.replace(/\n/g, '\r\n') + '\r\n'], { type: 'text/plain' })); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove(); note('Download gestartet: ' + name + ' (falls blockiert: Kopieren nutzen)');
-  } catch (e) { note('Download hier nicht möglich, bitte Kopieren nutzen.'); }
+  const name = 'O' + (/^\d{1,4}$/.test(state.g.prog) ? state.g.prog.padStart(4, '0') : '1000') + '.nc', data = CODE.value.replace(/\n/g, '\r\n') + '\r\n';
+  if (DL) { try { await DL.save({ filename: name, data }); note('msg', name + ' gespeichert.'); } catch (e) { note('msg', 'Speichern abgebrochen. Alternativ Kopieren.'); } return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); note('msg', 'Download: ' + name); }
+  catch (e) { note('msg', 'Download hier nicht möglich, bitte Kopieren.'); }
 });
-$('file').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  f.text().then(t => { CODE.value = t; manual = true; $('manual').classList.add('on'); simulate(); note(f.name + ' geladen.'); e.target.value = ''; });
-});
+CODE.addEventListener('input', () => { manual = true; $('manual').classList.add('on'); stopPlay(); clearTimeout(tm); tm = setTimeout(simulate, 400); });
+$('regen').addEventListener('click', () => { manual = false; $('manual').classList.remove('on'); run(); });
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { CODE.value = t; manual = true; $('manual').classList.add('on'); simulate(); note('msg', f.name + ' geladen.'); e.target.value = ''; }); });
 const ro = new ResizeObserver(() => draw()); ro.observe(C1); ro.observe(C2);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-load(); syncMode(); generate();
+/* ---------- Start ---------- */
+function start(d) {
+  let st = d && d.g ? d : null;
+  if (!st) try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  state = st && st.g && Array.isArray(st.steps) ? { g: { ...GDEF, ...st.g }, steps: st.steps } : fresh();
+  uid = Math.max(0, ...state.steps.map(s => s.id || 0)) + 1;
+  state.steps.forEach(s => { if (!s.id) s.id = uid++; });
+  fillG(); renderSteps(); run();
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

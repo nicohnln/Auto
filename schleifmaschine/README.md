@@ -1,24 +1,21 @@
-# Schleif-CAM
+# Schleif-CAM für die Studer Favorit CNC
 
-G-Code-Generator mit Simulation für Schleifmaschinen. Eine einzelne HTML-Datei, läuft offline in jedem Browser: `index.html` doppelklicken.
+Planungs- und Simulationswerkzeug für Außenrundschleifen auf einer Studer Favorit CNC (Fanuc 0i-TF). Eine einzelne HTML-Datei, läuft offline: `index.html` im Browser öffnen.
 
-## Bearbeitungen
-- **Flachschleifen (Pendelschleifen):** Tisch pendelt in X, Querzustellung in Y pro Hub, Tiefenzustellung in Z pro Querdurchgang. Schruppen, Schlichten, Ausfeuern.
-- **Außenrundschleifen längs:** Pendeln in Z, Zustellung in X (Durchmesser) an beiden oder einem Umkehrpunkt.
-- **Außenrundschleifen Einstechen:** ein oder mehrere überlappende Einstiche, Schlichteinstich mit Verweilzeit.
+## Ablauf wie bei StuderPictogramming
+Die Bearbeitung wird als Pictogramm-Kette für eine Welle mit mehreren Durchmessern zusammengestellt:
+- **Längsschleifen:** Pendeln in Z, Reversier-Zustellung, Schruppen, Schlichten, Ausfeuerhübe
+- **Einstechen:** ein oder mehrere überlappende Einstiche, Schlichteinstich mit Verweilzeit
+- **Abrichten**
 
-## Steuerungen
-Fanuc / ISO (`.nc`), Siemens Sinumerik (`.mpf`), LinuxCNC (`.ngc`). Optional Satznummern und Abricht-Unterprogrammaufruf.
+## Ausgabe
+- **Einrichteblatt:** die Werte je Pictogramm zum Eintragen an der Maschine. Die Steuerung erzeugt daraus ihren eigenen ISO-Code. Feldnamen am Bedienfeld können abweichen.
+- **ISO-Programm (Fanuc, G-Code-System A):** nur G0/G1/G4, ohne Studer-Zyklen. Für ISO-Betrieb oder zum Gegenprüfen; Spindel- und Werkstückantrieb-Codes aus dem Handbuch eintragen.
 
 ## Simulation und Prüfungen
-- Materialabtrag als Draufsicht bzw. Längsschnitt, Querschnitt, Wiedergabe mit Zeitleiste
-- Schnittgeschwindigkeit gegen zulässige vc der Scheibe
-- Kollision im Eilgang, Untermaß, Restaufmaß, größte Schnitttiefe
-- Richtwerte für Zustellung, Querzustellung, Längsvorschub pro Umdrehung, Geschwindigkeitsverhältnis q
-- Eigene NC-Programme laden und simulieren (G0/G1/G4, G90/G91)
+Wellenprofil mit Scheibe, Detailansicht der aktiven Schleifstelle, Wiedergabe mit Zeitleiste. Geprüft werden Schnittgeschwindigkeit gegen Scheibenetikett, Spitzenweite und Spitzenhöhe (175 mm), Kollision im Eilgang, angeschliffene Absätze, Untermaß, Restaufmaß sowie Richtwerte für q, Zustellung und Längsvorschub pro Umdrehung.
 
 ## Bezugspunkte
-- Flach: Z0 = Fertigmaß, Rohteil-Oberkante = Aufmaß, Werkstück liegt von X0 bis Länge und Y0 bis Breite. Y = Scheibenmitte.
-- Rund: X im Durchmesser, Z = Scheibenmitte.
+X im Durchmesser, Z = Scheibenmitte, Z0 = rechte Stirnseite, Werkstück liegt bei negativem Z.
 
-Das erzeugte Programm ist ein Vorschlag: M-Codes (besonders Werkstückantrieb), Nullpunkte und Vorschübe mit dem Maschinenhandbuch abgleichen und im Einzelsatz mit reduziertem Eilgang einfahren.
+Maschinendaten (Scheiben-Ø 500 x 63, 1900 1/min, 50 m/s) sind Vorgaben: mit dem Datenblatt der eigenen Maschine und dem Etikett der Scheibe abgleichen.
