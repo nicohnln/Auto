@@ -19,3 +19,9 @@ Wellenprofil mit Scheibe, Detailansicht der aktiven Schleifstelle, Wiedergabe mi
 X im Durchmesser, Z = Scheibenmitte, Z0 = rechte Stirnseite, Werkstück liegt bei negativem Z.
 
 Maschinendaten (Scheiben-Ø 500 x 63, 1900 1/min, 50 m/s) sind Vorgaben: mit dem Datenblatt der eigenen Maschine und dem Etikett der Scheibe abgleichen.
+
+## Abrichten (`abrichten.html`)
+Simulation und Unterprogramm `O9000` zum Abrichten mit stehendem Diamanten (Einkorn oder Fliese).
+- **Standardprofil:** gerade Scheibe mit Radius oder Fase an den Kanten.
+- **Freie Kontur:** Scheibenprofil in G-Code (G0/G1/G2/G3, R oder I/K, G90/G91). Z nach rechts, X nach oben im Durchmesser, X0 = Scheibenumfang, G2 = im Uhrzeigersinn. Diamantradius wird kompensiert, Schrupphübe aus der Konturtiefe berechnet. Ausgabe: `O9000` ruft pro Hub die Kontur `O9001` (inkremental U/W) auf.
+- Simulation mit echter Diamantform (Spitzenradius und Kegel): meldet Innenecken und Flanken, die der Diamant nicht erreicht, sowie Restverschleiß, Überdeckungsgrad und Wirkrautiefe.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abricht-Simulation Studer Favorit</title>
-<meta name="claude:search" content="Ein Rechner und eine Simulation zum Abrichten der Schleifscheibe einer Studer Favorit CNC mit stehendem Diamanten. Man gibt Scheibe, Diamant, Abrichtbetrag, Hübe, Überdeckungsgrad und Kantenprofil ein und sieht, wie der Diamant das verschlissene Scheibenprofil ausrichtet und wie rau die Scheibenoberfläche danach ist. Ausgabe als Einrichteblatt für das Abricht-Pictogramm und als Fanuc-Unterprogramm O9000.">
+<meta name="claude:search" content="Ein Rechner und eine Simulation zum Abrichten und Profilieren der Schleifscheibe einer Studer Favorit CNC mit stehendem Diamanten. Man gibt Scheibe, Diamant, Abrichtbetrag, Überdeckungsgrad und ein Kantenprofil oder eine frei in G-Code programmierte Scheibenkontur ein und sieht, wie der Diamant das verschlissene Scheibenprofil ausrichtet und wie rau die Scheibenoberfläche danach ist. Ausgabe als Einrichteblatt für das Abricht-Pictogramm und als Fanuc-Unterprogramm O9000.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,9 @@ input[type=number],input[type=text],select{font-size:16px;padding:8px 9px;min-he
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--sl);outline-offset:1px}
 .u{color:var(--mut);font-size:12px}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
-#f[data-tool=single] .fl,#f[data-tool=fliese] .sg{display:none}
+#f[data-tool=single] .fl,#f[data-tool=fliese] .sg,#f[data-pmode=std] .free,#f[data-pmode=free] .std{display:none}
+#contour{min-height:300px;font-size:14px}
+.cerr{color:var(--red);font-size:13px;white-space:pre-wrap;margin:0}
 .work{padding:12px 20px 40px;display:flex;flex-direction:column;gap:18px}
 .views{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
 @media(max-width:700px){.views{grid-template-columns:minmax(0,1fr)}}
@@ -81,11 +83,11 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
 <body>
 <header>
   <h1><span class="tab">FAVORIT</span> Abrichten</h1>
-  <p>Schleifscheibe mit stehendem Diamanten abrichten: Profil, Scheibenoberfläche und Unterprogramm O9000.</p>
+  <p>Schleifscheibe mit stehendem Diamanten abrichten, auch frei programmierte Profile: Simulation, Scheibenoberfläche und Unterprogramm O9000.</p>
   <a href="index.html">Zum Schleifprogramm</a>
 </header>
 <main class="app">
-<form id="f" data-tool="single" autocomplete="off">
+<form id="f" data-tool="single" data-pmode="std" autocomplete="off">
   <fieldset>
     <legend>Schleifscheibe</legend>
     <div class="g">
@@ -103,6 +105,7 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
     <div class="g">
       <label class="w">Werkzeug
         <select id="tool"><option value="single">Einkorndiamant</option><option value="fliese">Vielkorndiamant / Fliese</option></select></label>
+      <label>Kegelwinkel <span class="u">° (eingeschlossen)</span><input type="number" id="cone" value="60" step="5"></label>
       <label class="sg">Spitzenradius rd <span class="u">mm</span><input type="number" id="rd" value="0.3" step="0.05"></label>
       <label class="fl">Wirksame Breite bd <span class="u">mm</span><input type="number" id="bdF" value="0.8" step="0.1"></label>
       <label>Überlauf je Seite <span class="u">mm</span><input type="number" id="ov" value="3" step="0.5"></label>
@@ -112,24 +115,33 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
     <legend>Abrichtstrategie</legend>
     <div class="g">
       <label>Abrichtbetrag Schruppen <span class="u">mm radial / Hub</span><input type="number" id="aR" value="0.02" step="0.005"></label>
-      <label>Hübe Schruppen <span class="u">Anzahl</span><input type="number" id="nR" value="3" step="1" min="0"></label>
+      <label class="std">Hübe Schruppen <span class="u">Anzahl</span><input type="number" id="nR" value="3" step="1" min="0"></label>
       <label>Abrichtbetrag Schlichten <span class="u">mm radial / Hub</span><input type="number" id="aF" value="0.005" step="0.001"></label>
       <label>Hübe Schlichten <span class="u">Anzahl</span><input type="number" id="nF" value="2" step="1" min="0"></label>
       <label>Überdeckung Ud Schruppen <span class="u">bd / fad</span><input type="number" id="udR" value="3" step="0.5"></label>
       <label>Überdeckung Ud Schlichten <span class="u">bd / fad</span><input type="number" id="udF" value="6" step="0.5"></label>
       <label>Leerhübe ohne Zustellung <span class="u">Anzahl</span><input type="number" id="nS" value="1" step="1" min="0"></label>
       <label>Zustellvorschub <span class="u">mm/min</span><input type="number" id="fInf" value="50" step="5"></label>
+      <p class="hint free" style="grid-column:1/-1;margin:0">Bei freier Kontur werden die Schrupphübe aus Konturtiefe und Abrichtbetrag berechnet.</p>
     </div>
   </fieldset>
   <fieldset>
-    <legend>Kantenprofil der Scheibe</legend>
+    <legend>Scheibenprofil</legend>
     <div class="g">
-      <label>Kante links (Z−B)
+      <label class="w">Profil
+        <select id="pmode"><option value="std">Gerade mit Kanten (Radius / Fase)</option><option value="free">Freie Kontur (G-Code)</option></select></label>
+      <label class="w free">Ausgangszustand
+        <select id="start"><option value="pre">Scheibe ist schon profiliert (nachrichten)</option><option value="flat">Aus gerader Scheibe profilieren</option></select></label>
+      <label class="w free">Diamantradius
+        <select id="comp"><option value="on">Kontur = Scheibenform, Radius wird kompensiert</option><option value="off">Kontur = Bahn der Diamantspitze</option></select></label>
+      <label class="w free">Scheibenkontur in G-Code <span class="u">Z nach rechts, X nach oben (Ø, X0 = Umfang), G2 im Uhrzeigersinn</span><textarea id="contour" spellcheck="false"></textarea></label>
+      <p class="cerr free" id="cerr" style="grid-column:1/-1"></p>
+      <label class="std">Kante links (Z−B)
         <select id="eL"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
-      <label>Größe links <span class="u">mm</span><input type="number" id="sL" value="1" step="0.1"></label>
-      <label>Kante rechts (Z0)
+      <label class="std">Größe links <span class="u">mm</span><input type="number" id="sL" value="1" step="0.1"></label>
+      <label class="std">Kante rechts (Z0)
         <select id="eR"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
-      <label>Größe rechts <span class="u">mm</span><input type="number" id="sR" value="1" step="0.1"></label>
+      <label class="std">Größe rechts <span class="u">mm</span><input type="number" id="sR" value="1" step="0.1"></label>
     </div>
   </fieldset>
   <fieldset>
@@ -148,7 +160,7 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
 <section class="work">
   <div>
     <div class="views">
-      <div class="view"><h3>Scheibenumfang von vorn, Diamant unten (radial überhöht)</h3><canvas id="c1"></canvas></div>
+      <div class="view"><h3>Scheibenumfang von vorn, Diamant oben (radial überhöht)</h3><canvas id="c1"></canvas></div>
       <div class="view"><h3 id="t2">Scheibenoberfläche nach dem letzten Hub</h3><canvas id="c2"></canvas></div>
     </div>
     <div class="ctl" style="margin-top:10px">
@@ -192,98 +204,261 @@ const $ = i => document.getElementById(i), F = $('f');
 const KEY = 'schleifcam-abrichten-v1';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = v => { let s = (Math.round(v * 10000) / 10000).toFixed(4).replace(/0+$/, ''); if (s.endsWith('.')) s += '0'; if (s === '-0.0') s = '0.0'; return s; };
+const fmtI = i => fmt(i / 10000);
 const fmtF = v => v >= 10 ? String(Math.round(v)) : fmt(v);
 const de = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('de-DE', { maximumFractionDigits: d, minimumFractionDigits: 0 }) : '–';
-const tfmt = s => { s = Math.round(s); const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); };
+const tfmt = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
-function read() { const o = {}; F.querySelectorAll('input,select').forEach(e => { o[e.id] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? parseFloat(e.value) : e.value.trim(); }); return o; }
-function save() { try { const o = {}; F.querySelectorAll('input,select').forEach(e => o[e.id] = e.type === 'checkbox' ? e.checked : e.value); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {} }
+const EXAMPLE = `(Beispiel: Fase rechts, Kegel, Radius 2 mit 60-Grad-Flanke links)
+(Start und Ende ausserhalb der Scheibe)
+G0 X-5.0 Z2.0       (neben der Scheibe, auf der Verlaengerung der Fase)
+G1 X0.0 Z-0.5       (Fase 0,5 x 45 Grad)
+G1 Z-30.0
+G1 X-0.8 Z-45.0     (Kegel 0,4 mm tief)
+G1 Z-61.0
+G3 X-2.8 Z-62.732 R2.0  (Radius 2 bis 60 Grad)
+G1 X-7.192 Z-64.0   (Flanke 60 Grad)
+G1 Z-66.0`;
 
-/* ---------- Geometrie ---------- */
-// Kantenkontur: zusätzliche Tiefe c(z) am Rand, z von -B (links) bis 0 (rechts)
-function contour(o) {
-  const edge = (type, s, u) => { if (type === 'none' || !(s > 0)) return 0; u = Math.max(0, u);
-    if (u >= s) return 0; if (type === 'c') return s - u; const d = s - u; return s - Math.sqrt(Math.max(0, s * s - d * d)); };
-  return z => Math.max(edge(o.eL, o.sL, z + o.B), edge(o.eR, o.sR, -z));
-}
-// Diamantform: Höhe der Diamantflanke über der Spitze bei seitlichem Abstand dz
+function read() { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => { o[e.id] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? parseFloat(e.value) : e.value.trim(); }); return o; }
+function save() { try { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => o[e.id] = e.type === 'checkbox' ? e.checked : e.value); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {} if (!$('contour').value.trim()) $('contour').value = EXAMPLE; }
+
+/* ---------- Diamant ---------- */
+// Höhe der Diamantflanke über der Spitze bei seitlichem Abstand dz (Spitze rund, dann Kegel)
 function tipFn(o) {
-  if (o.tool === 'single') { const r = o.rd; return dz => Math.abs(dz) < r ? r - Math.sqrt(r * r - dz * dz) : 1e9; }
-  const h = o.bdF / 2, k = Math.tan(60 * Math.PI / 180); return dz => Math.abs(dz) <= h ? 0 : (Math.abs(dz) - h) * k;
+  const gam = Math.max(5, Math.min(89, 90 - (o.cone || 60) / 2)) * Math.PI / 180, tg = Math.tan(gam);
+  if (o.tool === 'single') { const r = o.rd, dt = r * Math.sin(gam), ht = r - Math.sqrt(r * r - dt * dt);
+    return dz => { dz = Math.abs(dz); return dz <= dt ? r - Math.sqrt(r * r - dz * dz) : ht + (dz - dt) * tg; }; }
+  const h = o.bdF / 2; return dz => Math.abs(dz) <= h ? 0 : (Math.abs(dz) - h) * tg;
 }
-// wirksame Breite: Einkorn abhängig vom Abrichtbetrag
 const bdOf = (o, a) => o.tool === 'single' ? 2 * Math.sqrt(Math.max(0, 2 * o.rd * a - a * a)) : o.bdF;
-// Anfangsprofil: Verschleiß (Tiefe in die Scheibe), Minimum 0, Kanten stärker verschlissen
 function wearFn(o) {
   return z => { const u = (z + o.B) / o.B; const w = 0.45 + 0.3 * Math.sin(u * 9.1) * Math.cos(u * 3.7) + 0.25 * Math.sin(u * 23);
     const e = Math.exp(-Math.min(u, 1 - u) * 12); return o.wear * Math.min(1, Math.max(0, 0.15 + 0.6 * w + 0.5 * e)); };
 }
 
-/* ---------- Plan: Hübe, Bahn, ISO ---------- */
-function plan(o) {
-  const C = contour(o), ns = o.n, passes = [];
-  for (let i = 0; i < o.nR; i++) passes.push({ a: o.aR, t: 'R', ud: o.udR });
-  for (let i = 0; i < o.nF; i++) passes.push({ a: o.aF, t: 'F', ud: o.udF });
-  for (let i = 0; i < o.nS; i++) passes.push({ a: 0, t: 'S', ud: o.udF });
-  const z1 = o.ov, z2 = -o.B - o.ov, edgeMax = Math.max(o.eL === 'none' ? 0 : o.sL, o.eR === 'none' ? 0 : o.sR);
-  const pts = (d, from, to) => { // Bahnpunkte entlang Kontur
-    const P = [], step = 0.25, dir = Math.sign(to - from), add = z => P.push({ z, t: d + C(z) });
-    const brk = new Set([from, to]);
-    if (edgeMax > 0) { for (let z = 0; z >= -Math.max(o.sR || 0, 0) - 1e-9; z -= step) brk.add(+z.toFixed(4)); for (let z = -o.B; z <= -o.B + Math.max(o.sL || 0, 0) + 1e-9; z += step) brk.add(+z.toFixed(4)); brk.add(0); brk.add(-o.B); }
-    [...brk].filter(z => dir < 0 ? z <= from && z >= to : z >= from && z <= to).sort((a, b) => dir < 0 ? b - a : a - b).forEach(add);
-    return P;
-  };
-  const moves = []; let d = 0, z = z1, T = 0;
-  const safe = edgeMax + o.wear + 0.5;
-  const push = (m) => { m.t0 = T; T += m.dur; moves.push(m); };
-  const startT = () => -(safe); // Diamant weit weg = negative Tiefe
-  push({ k: 'r', a: { z: z1, t: startT() }, b: { z: z1, t: startT() }, dur: 0 });
-  push({ k: 'f', a: { z: z1, t: startT() }, b: { z: z1, t: C(z1) - 0.0 }, f: o.fInf * 4, dur: safe / (o.fInf * 4) * 60, line: 'anfahren' });
-  passes.forEach((p, i) => {
-    d += p.a; const bd = bdOf(o, Math.max(p.a, o.aF || 0.005)), fad = bd / p.ud, vf = fad * ns;
-    p.bd = bd; p.fad = fad; p.vf = vf; p.d = d;
-    const to = z === z1 ? z2 : z1, P = pts(d, z, to);
-    push({ k: 'f', a: { z, t: d - p.a + C(z) }, b: { z, t: d + C(z) }, f: o.fInf, dur: p.a / o.fInf * 60, pass: i });
-    for (let j = 1; j < P.length; j++) { const A = P[j - 1], Bp = P[j]; const len = Math.hypot(Bp.z - A.z, Bp.t - A.t); push({ k: 'f', a: A, b: Bp, f: vf, dur: len / vf * 60, pass: i, cut: true }); }
-    z = to;
-  });
-  push({ k: 'r', a: { z, t: d + C(z) }, b: { z, t: -safe }, dur: (safe + d) / o.rapid * 60 });
-  return { passes, moves, T, depth: d };
+/* ---------- Standardprofil ---------- */
+function contourStd(o) {
+  const edge = (type, s, u) => { if (type === 'none' || !(s > 0)) return 0; u = Math.max(0, u);
+    if (u >= s) return 0; if (type === 'c') return s - u; const d = s - u; return s - Math.sqrt(Math.max(0, s * s - d * d)); };
+  return z => Math.max(edge(o.eL, o.sL, z + o.B), edge(o.eR, o.sR, -z));
 }
 
-function iso(o, P) {
-  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000', C = contour(o);
-  const X = t => fmt(-2 * t), st = { f: 0 };
-  const F = f => { if (st.f === f) return ''; st.f = f; return ' F' + fmtF(f); };
-  out.push('%', 'O' + num + ' (ABRICHTEN FAVORIT)');
+/* ---------- Freie Kontur: Parser ---------- */
+// Punkte in (z, r): r = X/2 (radial, nach oben positiv), Tiefe t = -r
+function parseContour(txt) {
+  const err = [], pts = []; let cur = null, g = 1, inc = false;
+  const lines = txt.split(/\r?\n/);
+  const push = (p, line) => { const l = pts[pts.length - 1]; if (!l || Math.hypot(l.z - p.z, l.r - p.r) > 1e-7) pts.push({ z: p.z, r: p.r, line }); };
+  lines.forEach((raw, i) => {
+    let s = raw.replace(/\(.*?\)/g, '').replace(/;.*$/, '').trim().toUpperCase();
+    if (!s || s === '%' || /^O\d+/.test(s)) return;
+    s = s.replace(/^N\d+\s*/, '');
+    const w = {}, gs = [];
+    for (const m of s.matchAll(/([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) { if (m[1] === 'G') gs.push(parseFloat(m[2])); else w[m[1]] = parseFloat(m[2]); }
+    const unk = s.replace(/([A-Z])\s*[-+]?(?:\d+\.?\d*|\.\d+)/g, '').trim(); if (unk) err.push('Zeile ' + (i + 1) + ': nicht verstanden: ' + unk);
+    if (gs.includes(90)) inc = false; if (gs.includes(91)) inc = true;
+    for (const x of gs) if ([0, 1, 2, 3].includes(x)) g = x;
+    if ([...gs].some(x => ![0, 1, 2, 3, 90, 91, 18, 21, 40].includes(x))) err.push('Zeile ' + (i + 1) + ': nur G0, G1, G2, G3, G90, G91 erlaubt.');
+    const has = ['X', 'Z', 'U', 'W'].some(k => k in w); if (!has) return;
+    if (!cur) {
+      if (!('X' in w) || !('Z' in w)) { err.push('Zeile ' + (i + 1) + ': der erste Satz braucht X und Z (Startpunkt).'); return; }
+      cur = { z: w.Z, r: w.X / 2 }; push(cur, i); return;
+    }
+    const p = { z: 'Z' in w ? (inc ? cur.z + w.Z : w.Z) : cur.z + (w.W || 0), r: 'X' in w ? (inc ? cur.r + w.X / 2 : w.X / 2) : cur.r + (w.U || 0) / 2 };
+    if (g <= 1) { push(p, i); cur = p; return; }
+    let c;
+    if ('R' in w) {
+      const R = w.R, dz = p.z - cur.z, dr = p.r - cur.r, d = Math.hypot(dz, dr);
+      if (d < 1e-9) { err.push('Zeile ' + (i + 1) + ': Kreis mit R braucht verschiedene Start- und Endpunkte.'); return; }
+      if (d > 2 * Math.abs(R) + 1e-6) { err.push('Zeile ' + (i + 1) + ': Radius ' + R + ' zu klein für den Abstand ' + fmt(d) + '.'); return; }
+      const h = Math.sqrt(Math.max(0, R * R - d * d / 4)), mz = (cur.z + p.z) / 2, mr = (cur.r + p.r) / 2, uz = -dr / d, ur = dz / d;
+      const side = (g === 3 ? 1 : -1) * (R > 0 ? 1 : -1);
+      c = { z: mz + side * h * uz, r: mr + side * h * ur };
+    } else if ('I' in w || 'K' in w) {
+      c = { z: cur.z + (w.K || 0), r: cur.r + (w.I || 0) };
+      const r0 = Math.hypot(cur.z - c.z, cur.r - c.r), r1 = Math.hypot(p.z - c.z, p.r - c.r);
+      if (Math.abs(r0 - r1) > 0.002) err.push('Zeile ' + (i + 1) + ': Endpunkt liegt nicht auf dem Kreis (Radius ' + fmt(r0) + ' zu ' + fmt(r1) + ').');
+    } else { err.push('Zeile ' + (i + 1) + ': G' + g + ' braucht R oder I/K.'); return; }
+    const R = Math.hypot(cur.z - c.z, cur.r - c.r);
+    let a0 = Math.atan2(cur.r - c.r, cur.z - c.z), a1 = Math.atan2(p.r - c.r, p.z - c.z);
+    if (g === 3) { while (a1 <= a0 + 1e-12) a1 += 2 * Math.PI; } else { while (a1 >= a0 - 1e-12) a1 -= 2 * Math.PI; }
+    const dth = 2 * Math.acos(Math.max(-1, 1 - 0.0005 / Math.max(R, 1e-3))), n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / Math.max(dth, 1e-3)));
+    for (let k = 1; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; push(k === n ? p : { z: c.z + R * Math.cos(a), r: c.r + R * Math.sin(a) }, i); }
+    cur = p;
+  });
+  if (!err.length && pts.length < 2) err.push('Die Kontur braucht mindestens zwei Punkte.');
+  if (pts.length > 20000) err.push('Kontur zu fein (über 20000 Punkte).');
+  return { pts, err };
+}
+
+// Bahn der Diamantspitze: Kontur um rd nach außen versetzt, Bezug = unterster Punkt der Spitze
+function compensate(o, pts) {
+  if (o.comp === 'off' || o.tool !== 'single' || !(o.rd > 0)) return pts.map(p => ({ ...p }));
+  const rd = o.rd, sg = pts[pts.length - 1].z < pts[0].z ? 1 : -1, out = [];
+  const dir = (a, b) => { const dz = b.z - a.z, dr = b.r - a.r, l = Math.hypot(dz, dr); return { z: dz / l, r: dr / l }; };
+  const nrm = d => ({ z: sg * d.r, r: -sg * d.z });
+  const add = (p, n, line) => out.push({ z: p.z + rd * n.z, r: p.r + rd * n.r - rd, line });
+  const d0 = dir(pts[0], pts[1]); add(pts[0], nrm(d0), pts[0].line);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const di = dir(pts[i - 1], pts[i]), dn = dir(pts[i], pts[i + 1]), ni = nrm(di), nn = nrm(dn);
+    const cr = di.z * dn.r - di.r * dn.z, dot = ni.z * nn.z + ni.r * nn.r;
+    if (dot > 0.99999) { add(pts[i], nn, pts[i].line); continue; }
+    if (cr * sg > 0) { // konvex: Bogen um die Ecke
+      let a0 = Math.atan2(ni.r, ni.z), a1 = Math.atan2(nn.r, nn.z), sw = a1 - a0;
+      while (sw > Math.PI) sw -= 2 * Math.PI; while (sw < -Math.PI) sw += 2 * Math.PI;
+      const n = Math.max(1, Math.ceil(Math.abs(sw) / 0.08));
+      for (let k = 0; k <= n; k++) { const a = a0 + sw * k / n; add(pts[i], { z: Math.cos(a), r: Math.sin(a) }, pts[i].line); }
+    } else { // konkav: Schnittpunkt der versetzten Geraden
+      const mz = ni.z + nn.z, mr = ni.r + nn.r, m2 = mz * mz + mr * mr;
+      if (m2 < 0.04) add(pts[i], nn, pts[i].line); else out.push({ z: pts[i].z + rd * 2 * mz / m2, r: pts[i].r + rd * 2 * mr / m2 - rd, line: pts[i].line });
+    }
+  }
+  const dl = dir(pts[pts.length - 2], pts[pts.length - 1]); add(pts[pts.length - 1], nrm(dl), pts[pts.length - 1].line);
+  return out;
+}
+// Tiefe der Zielkontur bei z (flachste Stelle, NaN wenn nicht abgedeckt)
+function depthAt(pts) {
+  return z => { let best = NaN;
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], lo = Math.min(a.z, b.z), hi = Math.max(a.z, b.z);
+      if (z < lo - 1e-9 || z > hi + 1e-9) continue;
+      const t = hi - lo < 1e-9 ? -Math.max(a.r, b.r) : -(a.r + (b.r - a.r) * (z - a.z) / (b.z - a.z));
+      if (!(best <= t)) best = t; }
+    return best; };
+}
+// Punkte zusammenfassen, die auf einer Geraden liegen
+function simplify(p) {
+  const o = [p[0]];
+  for (let i = 1; i < p.length - 1; i++) { const a = o[o.length - 1], b = p[i], c = p[i + 1];
+    const cr = (b.z - a.z) * (c.r - a.r) - (b.r - a.r) * (c.z - a.z), l = Math.hypot(c.z - a.z, c.r - a.r);
+    if (l > 0 && Math.abs(cr) / l < 2e-5) continue; o.push(b); }
+  o.push(p[p.length - 1]); return o;
+}
+
+/* ---------- Plan ---------- */
+function passList(o, sFirst, sLast) {
+  const P = [], fT = o.aF * o.nF; let s = sFirst; const sR = Math.max(sFirst, sLast - fT);
+  if (o.pmode === 'free') { while (s < sR - 1e-9) { s = Math.min(sR, s + o.aR); P.push({ s, a: 0, t: 'R', ud: o.udR }); } }
+  else for (let i = 0; i < o.nR; i++) { s += o.aR; P.push({ s, t: 'R', ud: o.udR }); }
+  for (let i = 0; i < o.nF; i++) { s += o.aF; P.push({ s, t: 'F', ud: o.udF }); }
+  for (let i = 0; i < o.nS; i++) P.push({ s, t: 'S', ud: o.udF });
+  let prev = o.pmode === 'free' ? sFirst : 0; P.forEach(p => { p.a = p.s - prev; prev = p.s; });
+  return P;
+}
+function finishPasses(o, P) { P.forEach(p => { p.bd = bdOf(o, Math.max(p.a, o.aF || 0.005)); p.fad = p.bd / p.ud; p.vf = p.fad * o.n; }); }
+
+function planStd(o) {
+  const C = contourStd(o), W = wearFn(o), passes = passList(o, 0, 0); finishPasses(o, passes);
+  const z1 = o.ov, z2 = -o.B - o.ov, eMax = Math.max(o.eL === 'none' ? 0 : o.sL, o.eR === 'none' ? 0 : o.sR);
+  const ptsFor = (d, from, to) => {
+    const dir = Math.sign(to - from), brk = new Set([from, to]);
+    if (eMax > 0) { for (let z = 0; z >= -(o.sR || 0) - 1e-9; z -= 0.25) brk.add(+z.toFixed(4)); for (let z = -o.B; z <= -o.B + (o.sL || 0) + 1e-9; z += 0.25) brk.add(+z.toFixed(4)); brk.add(0); brk.add(-o.B); }
+    return [...brk].filter(z => dir < 0 ? z <= from && z >= to : z >= from && z <= to).sort((a, b) => dir < 0 ? b - a : a - b).map(z => ({ z, t: d + C(z) }));
+  };
+  const moves = []; let z = z1, T = 0; const safe = eMax + o.wear + 0.5;
+  const push = m => { m.t0 = T; T += m.dur; moves.push(m); };
+  push({ k: 'f', a: { z: z1, t: -safe }, b: { z: z1, t: C(z1) }, f: o.fInf * 4, dur: safe / (o.fInf * 4) * 60 });
+  passes.forEach((p, i) => {
+    const to = z === z1 ? z2 : z1, P = ptsFor(p.s, z, to);
+    if (p.a > 0) push({ k: 'f', a: { z, t: p.s - p.a + C(z) }, b: { z, t: p.s + C(z) }, f: o.fInf, dur: p.a / o.fInf * 60, pass: i });
+    for (let j = 1; j < P.length; j++) { const A = P[j - 1], Bp = P[j]; push({ k: 'f', a: A, b: Bp, f: p.vf, dur: Math.hypot(Bp.z - A.z, Bp.t - A.t) / p.vf * 60, pass: i, cut: true }); }
+    z = to;
+  });
+  const dEnd = passes.length ? passes[passes.length - 1].s : 0;
+  push({ k: 'r', a: { z, t: dEnd + C(z) }, b: { z, t: -safe }, dur: (safe + dEnd) / o.rapid * 60 });
+  return { passes, moves, T, depth: dEnd, e0: W, tgt: z => dEnd + C(z), skip: z => z < -o.B + eMaxL(o) || z > -eMaxR(o) };
+}
+const tipW = o => (o.tool === 'single' ? o.rd : o.bdF) + 0.2;
+const eMaxL = o => (o.eL === 'none' ? 0 : o.sL) + tipW(o), eMaxR = o => (o.eR === 'none' ? 0 : o.sR) + tipW(o);
+
+function planFree(o, pc) {
+  const W = wearFn(o), cAt = depthAt(pc.pts), ref = simplify(compensate(o, pc.pts)), zs = [];
+  const n = 400; for (let k = 0; k <= n; k++) zs.push(-o.B + o.B * k / n);
+  const cov = zs.filter(z => Number.isFinite(cAt(z)));
+  if (!cov.length) return { error: 'Die Kontur liegt nicht im Bereich der Scheibe (Z0 bis Z-' + de(o.B, 0) + ').' };
+  const cl = z => { if (Number.isFinite(cAt(z))) return cAt(z); const zz = Math.min(Math.max(z, cov[0]), cov[cov.length - 1]); return cAt(zz); };
+  const e0 = o.start === 'flat' ? W : z => cl(z) + W(z);
+  const v = cov.map(z => e0(z) - cAt(z)), sFirst = Math.min(...v), sLast = Math.max(...v);
+  const passes = passList(o, sFirst, sLast); finishPasses(o, passes);
+  if (passes.length > 2000) return { error: 'Über 2000 Hübe nötig. Abrichtbetrag Schruppen erhöhen.' };
+  const t0 = -ref[0].r, tMin = Math.min(...ref.map(p => -p.r)), lift = 0.5;
+  const moves = []; let T = 0; const push = m => { m.t0 = T; T += m.dur; moves.push(m); };
+  const z0 = ref[0].z, zN = ref[ref.length - 1].z;
+  const s1 = passes.length ? passes[0].s : sFirst;
+  push({ k: 'r', a: { z: z0, t: tMin + s1 - lift - 1 }, b: { z: z0, t: tMin + s1 - lift - 1 }, dur: 0 });
+  push({ k: 'f', a: { z: z0, t: tMin + s1 - lift - 1 }, b: { z: z0, t: t0 + s1 }, f: o.fInf * 4, dur: (t0 - tMin + lift + 1) / (o.fInf * 4) * 60 });
+  passes.forEach((p, i) => {
+    if (i > 0 && p.a > 0) push({ k: 'f', a: { z: z0, t: t0 + p.s - p.a }, b: { z: z0, t: t0 + p.s }, f: o.fInf, dur: p.a / o.fInf * 60, pass: i });
+    for (let j = 1; j < ref.length; j++) { const A = { z: ref[j - 1].z, t: -ref[j - 1].r + p.s }, Bp = { z: ref[j].z, t: -ref[j].r + p.s };
+      push({ k: 'f', a: A, b: Bp, f: p.vf, dur: Math.hypot(Bp.z - A.z, Bp.t - A.t) / p.vf * 60, pass: i, cut: true, line: ref[j].line }); }
+    const up = tMin + p.s - lift, tE = -ref[ref.length - 1].r + p.s;
+    push({ k: 'r', a: { z: zN, t: tE }, b: { z: zN, t: up }, dur: (tE - up) / o.rapid * 60, pass: i });
+    push({ k: 'r', a: { z: zN, t: up }, b: { z: z0, t: up }, dur: Math.abs(z0 - zN) / o.rapid * 60, pass: i });
+    push({ k: 'r', a: { z: z0, t: up }, b: { z: z0, t: t0 + p.s }, dur: (t0 + p.s - up) / o.rapid * 60, pass: i });
+  });
+  const sEnd = passes.length ? passes[passes.length - 1].s : sFirst;
+  push({ k: 'r', a: { z: z0, t: t0 + sEnd }, b: { z: z0, t: tMin + sEnd - lift - 1 }, dur: 1 });
+  const cMin = Math.min(...cov.map(cAt)), e0Min = Math.min(...zs.map(e0));
+  // steile Stellen von der Formprüfung ausnehmen
+  const steep = z => { const h = 0.05, a = cAt(z - h), b = cAt(z + h); return !Number.isFinite(a) || !Number.isFinite(b) || Math.abs(b - a) / (2 * h) > Math.tan(75 * Math.PI / 180); };
+  const near = z => { for (const q of [-1, -.5, .5, 1]) if (steep(z + q * tipW(o))) return true; return steep(z); };
+  return { passes, moves, T, depth: sEnd + cMin - e0Min, e0, tgt: z => sEnd + cAt(z), skip: near, ref, sFirst, sLast, cAt, pc, free: true };
+}
+
+/* ---------- ISO ---------- */
+function isoHead(o, out, num, extra) {
+  out.push('%', 'O' + num + ' (ABRICHTEN FAVORIT' + extra + ')');
   out.push('(Abrichtnullpunkt ' + o.wcs + ': Z0 = rechte Scheibenkante, X0 = Umfang an Diamantspitze)');
   out.push('(' + (o.tool === 'single' ? 'Einkorndiamant rd ' + fmt(o.rd) : 'Fliese bd ' + fmt(o.bdF)) + ', Scheibe D' + fmt(o.D) + ' B' + fmt(o.B) + ')');
   out.push('G21 G18 G40 G98', o.wcs);
-  const safe = -(Math.max(o.eL === 'none' ? 0 : o.sL, o.eR === 'none' ? 0 : o.sR) + o.wear + 0.5);
-  out.push('G0 X' + X(safe) + ' Z' + fmt(o.ov));
-  out.push('M8');
-  out.push('G1 X' + X(C(o.ov)) + F(o.fInf * 4));
-  let z = o.ov, ph = '';
-  P.passes.forEach(p => {
-    if (p.t !== ph) { ph = p.t; out.push('(' + { R: 'Schrupp-Abrichten', F: 'Schlicht-Abrichten', S: 'Leerhuebe' }[ph] + ' Ud ' + de(p.ud, 1).replace(',', '.') + ' fad ' + fmt(p.fad) + ')'); }
-    if (p.a > 0) out.push('G1 U' + fmt(-2 * p.a) + F(o.fInf));
-    const to = z === o.ov ? -o.B - o.ov : o.ov;
-    const moves = P.moves.filter(m => m.pass === P.passes.indexOf(p) && m.cut);
-    moves.forEach(m => { const xs = X(m.b.t); out.push('G1 X' + xs + ' Z' + fmt(m.b.z) + F(Math.round(p.vf))); });
-    z = to;
-  });
-  out.push('G0 X' + X(safe));
-  out.push('M9');
-  out.push('(Scheiben-D nimmt um ' + fmt(2 * P.depth) + ' mm ab: Korrektur nachfuehren)');
+}
+function isoTail(o, P, out) {
+  out.push('M9', '(Scheiben-D nimmt um ' + fmt(2 * P.depth) + ' mm ab: Korrektur nachfuehren)');
   if (o.macro) out.push('#500=#500-' + fmt(2 * P.depth));
-  out.push('M99', '%');
-  // doppelte Koordinaten entfernen (X/Z unverändert)
-  let lx = null, lz = null;
-  return out.map(l => {
-    const m = l.match(/^G1 X(\S+) Z(\S+)(.*)$/); if (!m) { if (/^G[01] U/.test(l) || /^G0 X/.test(l) || /^G1 X/.test(l)) { lx = null; } return l; }
-    let s = 'G1'; if (m[1] !== lx) s += ' X' + m[1]; if (m[2] !== lz) s += ' Z' + m[2]; lx = m[1]; lz = m[2]; return s === 'G1' && !m[3] ? null : s + m[3];
-  }).filter(l => l !== null).join('\n');
+  out.push('M99');
+}
+function isoStd(o, P) {
+  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000', C = contourStd(o);
+  const X = t => fmt(-2 * t); let fl = 0; const Fw = f => { if (fl === f) return ''; fl = f; return ' F' + fmtF(f); };
+  isoHead(o, out, num, '');
+  const safe = -(Math.max(o.eL === 'none' ? 0 : o.sL, o.eR === 'none' ? 0 : o.sR) + o.wear + 0.5);
+  out.push('G0 X' + X(safe) + ' Z' + fmt(o.ov), 'M8', 'G1 X' + X(C(o.ov)) + Fw(o.fInf * 4));
+  let ph = '', lx = null, lz = fmt(o.ov);
+  P.passes.forEach((p, i) => {
+    if (p.t !== ph) { ph = p.t; out.push('(' + { R: 'Schrupp-Abrichten', F: 'Schlicht-Abrichten', S: 'Leerhuebe' }[ph] + ' Ud ' + String(p.ud) + ' fad ' + fmt(p.fad) + ')'); }
+    if (p.a > 0) { out.push('G1 U' + fmt(-2 * p.a) + Fw(o.fInf)); lx = null; }
+    P.moves.filter(m => m.pass === i && m.cut).forEach(m => { const xs = X(m.b.t), zs = fmt(m.b.z); let l = 'G1'; if (xs !== lx) l += ' X' + xs; if (zs !== lz) l += ' Z' + zs; lx = xs; lz = zs; l += Fw(Math.round(p.vf)); if (l !== 'G1') out.push(l); });
+  });
+  out.push('G0 X' + X(safe)); isoTail(o, P, out); out.push('%');
+  return out.join('\n');
+}
+function isoFree(o, P) {
+  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000', sub = String(Math.min(9999, +num + 1)).padStart(4, '0');
+  const XI = t => Math.round(-2 * t * 10000), ZI = z => Math.round(z * 10000);
+  const ref = P.ref, t0 = -ref[0].r, tMin = Math.min(...ref.map(p => -p.r)), lift = 0.5;
+  isoHead(o, out, num, ' PROFIL');
+  out.push('(Freie Kontur: ' + ref.length + ' Punkte, Kontur in O' + sub + ' inkremental)');
+  const s1 = P.passes[0].s;
+  out.push('G0 X' + fmtI(XI(tMin + s1 - lift - 1)) + ' Z' + fmtI(ZI(ref[0].z)), 'M8');
+  out.push('G1 X' + fmtI(XI(t0 + s1)) + ' F' + fmtF(o.fInf * 4));
+  let ph = '';
+  P.passes.forEach((p, i) => {
+    if (p.t !== ph) { ph = p.t; out.push('(' + { R: 'Schrupp-Abrichten', F: 'Schlicht-Abrichten', S: 'Leerhuebe' }[ph] + ' Ud ' + String(p.ud) + ' fad ' + fmt(p.fad) + ')'); }
+    if (i > 0 && p.a > 0) out.push('G1 U' + fmtI(-Math.round(2 * p.a * 10000)) + ' F' + fmtF(o.fInf));
+    out.push('F' + fmtF(Math.round(p.vf)), 'M98 P' + sub);
+  });
+  const sEnd = P.passes[P.passes.length - 1].s;
+  out.push('G0 X' + fmtI(XI(tMin + sEnd - lift - 1)));
+  isoTail(o, P, out);
+  // Unterprogramm: Kontur inkremental, Rückweg, Summe = 0
+  out.push('O' + sub + ' (KONTUR INKREMENTAL)');
+  let px = XI(t0), pz = ZI(ref[0].z), first = true;
+  for (let j = 1; j < ref.length; j++) { const x = XI(-ref[j].r), z = ZI(ref[j].z), du = x - px, dw = z - pz;
+    if (!du && !dw) continue; let l = (first ? 'G1' : '') + (du ? ' U' + fmtI(du) : '') + (dw ? ' W' + fmtI(dw) : ''); out.push(l.trim()); first = false; px = x; pz = z; }
+  const xUp = XI(tMin - lift), xS = XI(t0);
+  out.push('G0 U' + fmtI(xUp - px), 'W' + fmtI(ZI(ref[0].z) - pz), 'U' + fmtI(xS - xUp), 'M99', '%');
+  return out.join('\n');
 }
 
 /* ---------- Prüfung ---------- */
@@ -295,36 +470,47 @@ function validate(o, P) {
   if (o.D <= o.Dmin) add('err', '<b>Scheibe hat den Mindest-Ø erreicht.</b> Scheibe wechseln.');
   else if (Dn < o.Dmin) add('err', '<b>Nach dem Abrichten unter Mindest-Ø</b> (' + de(Dn, 2) + ' mm). Scheibe wechseln.');
   if (nC > o.nmax) add('warn', '<b>Für gleiche vc wären ' + de(nC, 0) + ' 1/min nötig</b>, mehr als die Spindel kann (' + o.nmax + ').');
-  const p0 = P.passes.find(p => p.t === 'R') || P.passes[0], pf = P.passes.find(p => p.t === 'F');
+  const p0 = P.passes.find(p => p.t === 'R'), pf = P.passes.find(p => p.t === 'F');
   for (const p of [p0, pf]) { if (!p) continue; const nm = p.t === 'R' ? 'Schruppen' : 'Schlichten';
     if (p.ud < 1) add('err', '<b>Ud ' + nm + ' unter 1:</b> der Diamant lässt ungeschliffene Spiralstreifen stehen.');
     else if (p.ud < 2) add('warn', '<b>Ud ' + nm + ' = ' + de(p.ud, 1) + '</b> sehr klein: offene, aggressive Scheibe, Gefahr von Abrichtgewinde auf dem Werkstück.');
     else if (p.ud > 12) add('warn', '<b>Ud ' + nm + ' = ' + de(p.ud, 1) + '</b> sehr groß: Scheibe schleift stumpf, Brandgefahr, höhere Schleifkräfte.'); }
-  if (o.aR > 0.03) add('warn', '<b>Abrichtbetrag Schruppen ' + de(o.aR, 3) + ' mm</b> ist hoch. Richtwert 0,01 bis 0,03 mm, sonst Diamantverschleiß und Kornausbrüche.');
+  if (o.aR > 0.03 && o.pmode !== 'free') add('warn', '<b>Abrichtbetrag Schruppen ' + de(o.aR, 3) + ' mm</b> ist hoch. Richtwert 0,01 bis 0,03 mm, sonst Diamantverschleiß und Kornausbrüche.');
+  if (o.aR > 0.05 && o.pmode === 'free') add('warn', '<b>Abrichtbetrag Schruppen ' + de(o.aR, 3) + ' mm</b> ist auch zum Profilieren hoch (Richtwert bis 0,05 mm).');
   if (o.aF > 0.01) add('warn', '<b>Abrichtbetrag Schlichten ' + de(o.aF, 3) + ' mm</b> über 0,01 mm.');
   if (o.nF + o.nS === 0) add('warn', '<b>Kein Schlicht- oder Leerhub:</b> die Scheibe bleibt so rau wie nach dem Schruppen.');
   if (o.tool === 'single' && o.rd > 1) add('warn', '<b>Spitzenradius ' + de(o.rd) + ' mm</b>: Diamant ist stark abgenutzt, drehen oder tauschen.');
-  for (const [s, t, nm] of [[o.sL, o.eL, 'links'], [o.sR, o.eR, 'rechts']]) if (t !== 'none' && s > o.B / 3) add('warn', '<b>Kante ' + nm + '</b> größer als B/3.');
+  if (o.pmode === 'free') {
+    if (o.tool !== 'single') add('warn', '<b>Fliese zum Profilieren:</b> die breite Fliese kann Radien und steile Flanken nicht abbilden. Für freie Konturen Einkorndiamant nehmen.');
+    const gam = 90 - o.cone / 2, pts = P.pc.pts, bad = new Set();
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (a.z > 0 && b.z > 0 || a.z < -o.B && b.z < -o.B) continue;
+      const ang = Math.atan2(Math.abs(b.r - a.r), Math.abs(b.z - a.z)) * 180 / Math.PI; if (ang > gam + 0.5) bad.add(b.line + 1); }
+    if (bad.size) add('warn', '<b>Flanke steiler als ' + de(gam, 0) + '°</b> (Zeile ' + [...bad].slice(0, 8).join(', ') + '): der Kegel des Diamanten (' + de(o.cone, 0) + '°) streift die Flanke. Diamant schräg stellen oder Kontur flacher.');
+    const cov0 = Number.isFinite(P.cAt(0)) && Number.isFinite(P.cAt(-o.B));
+    if (!cov0) add('warn', '<b>Kontur deckt die Scheibe nicht ganz ab.</b> Sie sollte rechts bei Z > 0 beginnen und links bei Z < -' + de(o.B, 0) + ' enden, sonst bleiben Kanten unbearbeitet.');
+    const P0 = P.pc.pts[0], PN = P.pc.pts[P.pc.pts.length - 1];
+    if (P0.z < 0 || PN.z > -o.B) add('warn', '<b>Start- oder Endpunkt liegt in der Scheibe.</b> Der Diamant taucht dort senkrecht ein.');
+    add('info', 'Profil: ' + P.passes.filter(p => p.t === 'R').length + ' Schrupphübe à ' + de(o.aR, 3) + ' mm berechnet, Gesamtabrichtbetrag ' + de(P.sLast - P.sFirst, 3) + ' mm' + (o.start === 'flat' ? ' (Profil aus gerader Scheibe).' : '.'));
+  } else for (const [s, t, nm] of [[o.sL, o.eL, 'links'], [o.sR, o.eR, 'rechts']]) if (t !== 'none' && s > o.B / 3) add('warn', '<b>Kante ' + nm + '</b> größer als B/3.');
   return L;
 }
 
 /* ---------- Simulation ---------- */
-const S = { o: null, P: null, e: null, n: 0, c: 0, z0: 0, i: 0, f: 0, T: 0, playing: false, last: null };
+const S = { o: null, P: null, e: null, n: 0, c: 0, z0: 0, i: 0, f: 0, T: 0, playing: false, last: null, tf: null };
 function simReset() {
-  const o = S.o; S.n = Math.min(3000, Math.max(300, Math.round((o.B + 2 * o.ov) * 20))); S.z0 = -o.B - o.ov; S.c = (o.B + 2 * o.ov) / S.n;
-  const W = wearFn(o); S.e = new Float32Array(S.n); S.wheel = new Uint8Array(S.n);
-  for (let k = 0; k < S.n; k++) { const z = S.z0 + (k + .5) * S.c; S.wheel[k] = z >= -o.B && z <= 0 ? 1 : 0; S.e[k] = W(z); }
-  S.i = 0; S.f = 0; S.T = 0; S.last = null;
+  const o = S.o; S.n = Math.min(4000, Math.max(300, Math.round((o.B + 2 * o.ov) * 20))); S.z0 = -o.B - o.ov; S.c = (o.B + 2 * o.ov) / S.n;
+  S.e = new Float32Array(S.n); S.wheel = new Uint8Array(S.n);
+  for (let k = 0; k < S.n; k++) { const z = S.z0 + (k + .5) * S.c; S.wheel[k] = z >= -o.B && z <= 0 ? 1 : 0; S.e[k] = S.P.e0(z); }
+  S.E0 = S.e.slice(); S.i = 0; S.f = 0; S.T = 0; S.last = null; S.tf = tipFn(o);
+  const tf = S.tf; let r = 0.05; while (tf(r) < 0.5 && r < 20) r += 0.05; S.reach = r;
 }
-const tip = () => tipFn(S.o);
 function cutAt(z, t) {
-  const tf = tip(), o = S.o, reach = o.tool === 'single' ? o.rd : o.bdF / 2 + 1;
-  const k0 = Math.max(0, Math.floor((z - reach - S.z0) / S.c)), k1 = Math.min(S.n - 1, Math.floor((z + reach - S.z0) / S.c));
+  const tf = S.tf, k0 = Math.max(0, Math.floor((z - S.reach - S.z0) / S.c)), k1 = Math.min(S.n - 1, Math.floor((z + S.reach - S.z0) / S.c));
   for (let k = k0; k <= k1; k++) { if (!S.wheel[k]) continue; const h = t - tf(S.z0 + (k + .5) * S.c - z); if (h > S.e[k]) S.e[k] = h; }
 }
 function apply(m, fa, fb) {
   if (m.k !== 'f') return;
-  const n = Math.max(1, Math.ceil(Math.abs((m.b.z - m.a.z) * (fb - fa)) / (S.c / 2)));
+  const len = Math.hypot((m.b.z - m.a.z), (m.b.t - m.a.t)) * (fb - fa), n = Math.max(1, Math.ceil(len / (S.c / 2)));
   for (let j = 1; j <= n; j++) { const f = fa + (fb - fa) * j / n; cutAt(m.a.z + (m.b.z - m.a.z) * f, m.a.t + (m.b.t - m.a.t) * f); }
   if (m.cut) S.last = m.pass;
 }
@@ -344,45 +530,45 @@ function prep(cv) { const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.
   const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px Inter,sans-serif'; return { g, w, h }; }
 function draw() {
   if (!S.P) return;
-  const o = S.o, K = { ink: css('--ink'), mut: css('--mut'), sl: css('--sl'), red: css('--red'), whl: css('--whl'), ok: css('--ok') }, p = pos(), C = contour(o);
+  const o = S.o, K = { ink: css('--ink'), mut: css('--mut'), sl: css('--sl'), red: css('--red'), whl: css('--whl') }, p = pos(), P = S.P;
   let { g, w, h } = prep($('c1'));
-  const pad = 24, emax = o.wear + S.P.depth;
-  const top = -0.25 * emax - 0.01, bot = emax * 1.35 + 0.01;
+  const pad = 24; let lo = 1e9, hi = -1e9;
+  for (let k = 0; k < S.n; k++) if (S.wheel[k]) { const z = S.z0 + (k + .5) * S.c, t = P.tgt(z); lo = Math.min(lo, S.E0[k]); if (Number.isFinite(t)) { lo = Math.min(lo, t); hi = Math.max(hi, t); } hi = Math.max(hi, S.E0[k]); }
+  if (!P.free) hi = Math.min(hi, o.wear + P.depth + 0.02);
+  const span = Math.max(hi - lo, 0.02), top = lo - span * 0.45, bot = hi + span * 0.25;
   const sx = (w - 2 * pad) / (o.B + 2 * o.ov), sy = (h - 2 * pad) / (bot - top);
-  const ZX = z => pad + (z - S.z0) * sx, EY = e => pad + (bot - e) * sy;
-  // Scheibe: Material von Umfang (e) nach oben
+  const ZX = z => pad + (z - S.z0) * sx, EY = e => pad + (e - top) * sy;
   g.fillStyle = K.whl; g.beginPath(); let st = false;
-  for (let k = 0; k < S.n; k++) { if (!S.wheel[k]) continue; const z = S.z0 + k * S.c, y = Math.max(-5, Math.min(h + 5, EY(S.e[k]))); if (!st) { g.moveTo(ZX(z), -5); st = true; } g.lineTo(ZX(z), y); g.lineTo(ZX(z + S.c), y); }
-  g.lineTo(ZX(0), -5); g.closePath(); g.fill();
-  // Zielprofil
-  g.setLineDash([5, 4]); g.strokeStyle = K.sl; g.lineWidth = 1.5; g.beginPath();
-  for (let z = -o.B; z <= 0.0001; z += Math.max(S.c, 0.05)) { const y = Math.min(h, EY(S.P.depth + C(z))); z === -o.B ? g.moveTo(ZX(z), y) : g.lineTo(ZX(z), y); } g.stroke(); g.setLineDash([]);
-  g.strokeStyle = K.mut; g.lineWidth = 1; g.beginPath(); g.moveTo(ZX(S.z0), EY(0)); g.lineTo(ZX(-S.z0 - o.B), EY(0)); g.stroke();
-  g.fillStyle = K.mut; g.fillText('Ø vorher ' + fmt(o.D), w - 110, EY(0) + 14); g.fillStyle = K.sl; g.fillText('Ziel Ø ' + fmt(o.D - 2 * S.P.depth), 4, Math.min(h - 18, EY(S.P.depth) + 14));
+  for (let k = 0; k < S.n; k++) { if (!S.wheel[k]) continue; const z = S.z0 + k * S.c, y = Math.max(-5, Math.min(h + 5, EY(S.e[k]))); if (!st) { g.moveTo(ZX(z), h + 5); st = true; } g.lineTo(ZX(z), y); g.lineTo(ZX(z + S.c), y); }
+  g.lineTo(ZX(0), h + 5); g.closePath(); g.fill();
+  g.setLineDash([5, 4]); g.strokeStyle = K.sl; g.lineWidth = 1.5; g.beginPath(); let mv = true;
+  for (let z = -o.B; z <= 0.0001; z += Math.max(S.c, 0.02)) { const t = P.tgt(z); if (!Number.isFinite(t)) { mv = true; continue; } const y = Math.max(-5, Math.min(h + 5, EY(t))); if (mv) { g.moveTo(ZX(z), y); mv = false; } else g.lineTo(ZX(z), y); } g.stroke(); g.setLineDash([]);
+  if (P.free) { g.strokeStyle = K.red; g.globalAlpha = .35; g.lineWidth = 1; g.beginPath(); const s = P.passes[Math.max(0, S.last ?? 0)].s;
+    P.ref.forEach((q, i) => { const x = ZX(q.z), y = EY(-q.r + s); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.globalAlpha = 1; }
+  g.fillStyle = K.sl; g.fillText('Zielkontur (gestrichelt)', 4, 14);
   g.fillStyle = K.mut; g.fillText('Z−' + de(o.B, 0), ZX(-o.B) - 12, h - 4); g.fillText('Z0', ZX(0) - 6, h - 4);
-  // Diamant
   const dx = ZX(p.z), dy = EY(p.t);
-  g.fillStyle = p.m.cut ? K.red : K.ink; g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx - 9, Math.min(h + 20, dy + 26)); g.lineTo(dx + 9, Math.min(h + 20, dy + 26)); g.closePath(); g.fill();
-  if (dy > h) { g.fillStyle = K.ink; g.fillText('Diamant zurück', Math.min(w - 100, Math.max(4, dx - 40)), h - 18); }
+  g.fillStyle = p.m.cut ? K.red : K.ink; g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx - 9, dy - 26); g.lineTo(dx + 9, dy - 26); g.closePath(); g.fill();
+  if (dy < 0) { g.fillStyle = K.ink; g.fillText('Diamant oberhalb, X ' + fmt(-2 * p.t), Math.min(w - 160, Math.max(4, dx - 40)), 28); }
   // Mikroprofil
   ({ g, w, h } = prep($('c2')));
-  const pi = S.last ?? (S.P.passes.length - 1), pp = S.P.passes[Math.max(0, pi)];
+  const pi = S.last ?? (P.passes.length - 1), pp = P.passes[Math.max(0, pi)];
   if (!pp) return readout(p);
   $('t2').textContent = 'Scheibenoberfläche nach Hub ' + (pi + 1) + ' (' + { R: 'Schruppen', F: 'Schlichten', S: 'Leerhub' }[pp.t] + ')';
-  const tf = tipFn(o), fad = pp.fad, span = Math.max(4 * fad, (o.tool === 'single' ? 4 * o.rd : 2 * o.bdF)), N = 400, prof = [];
-  for (let i = 0; i <= N; i++) { const z = span * i / N; let best = 1e9; for (let k = Math.floor((z - span) / fad) - 2; k <= Math.ceil((z + span) / fad) + 2; k++) best = Math.min(best, tf(z - k * fad)); prof.push(Math.min(best, 1e3)); }
+  const tf = S.tf, fad = pp.fad, spanM = Math.max(4 * fad, (o.tool === 'single' ? 4 * o.rd : 2 * o.bdF)), N = 400, prof = [];
+  for (let i = 0; i <= N; i++) { const z = spanM * i / N; let best = 1e9; for (let k = Math.floor((z - spanM) / fad) - 2; k <= Math.ceil((z + spanM) / fad) + 2; k++) best = Math.min(best, tf(z - k * fad)); prof.push(Math.min(best, 1e3)); }
   const rt = Math.max(...prof), H = Math.max(rt, 0.0005) * 2.2;
-  const PX = i => 16 + (w - 32) * i / N, PY = v => 30 + v / H * (h - 60);
-  g.fillStyle = K.whl; g.beginPath(); g.moveTo(PX(0), 0); prof.forEach((v, i) => g.lineTo(PX(i), PY(v))); g.lineTo(PX(N), 0); g.closePath(); g.fill();
-  g.fillStyle = K.ink; g.font = '600 14px Inter,sans-serif'; g.fillText('Wirkrautiefe theor. ' + de(rt * 1000, 2) + ' µm', 16, h - 26);
-  g.font = '12px Inter,sans-serif'; g.fillStyle = K.mut; g.fillText('fad = ' + de(fad, 3) + ' mm/U, Ud = ' + de(pp.ud, 1) + ', Ausschnitt ' + de(span, 2) + ' mm, Höhe überhöht', 16, h - 8);
-  for (let k = 0; k * fad <= span; k++) { g.strokeStyle = K.red; g.globalAlpha = .5; g.beginPath(); g.moveTo(PX(k * fad / span * N), PY(rt) + 4); g.lineTo(PX(k * fad / span * N), PY(rt) + 12); g.stroke(); g.globalAlpha = 1; }
+  const PX = i => 16 + (w - 32) * i / N, PY = v => h - 50 - v / H * (h - 80);
+  g.fillStyle = K.whl; g.beginPath(); g.moveTo(PX(0), h - 40); prof.forEach((v, i) => g.lineTo(PX(i), PY(v))); g.lineTo(PX(N), h - 40); g.closePath(); g.fill();
+  for (let k = 0; k * fad <= spanM; k++) { g.strokeStyle = K.red; g.globalAlpha = .5; g.beginPath(); const x = PX(k * fad / spanM * N); g.moveTo(x, PY(rt) - 12); g.lineTo(x, PY(rt) - 4); g.stroke(); g.globalAlpha = 1; }
+  g.fillStyle = K.ink; g.font = '600 14px Inter,sans-serif'; g.fillText('Wirkrautiefe theor. ' + de(rt * 1000, 2) + ' µm', 16, 20);
+  g.font = '12px Inter,sans-serif'; g.fillStyle = K.mut; g.fillText('fad = ' + de(fad, 3) + ' mm/U, Ud = ' + de(pp.ud, 1) + ', Ausschnitt ' + de(spanM, 2) + ' mm, Höhe überhöht', 16, h - 10);
   readout(p);
 }
 function readout(p) {
   const pi = p.m.pass, pp = pi != null ? S.P.passes[pi] : null;
-  const it = [['Zeit', tfmt(S.T) + ' / ' + tfmt(S.P.T)], ['Hub', pp ? (pi + 1) + ' von ' + S.P.passes.length : '–'], ['Z', fmt(p.z)], ['Tiefe', p.t > 0 ? de(p.t, 4) + ' mm' : 'außer Eingriff'],
-    ['Vorschub', p.m.f ? fmtF(p.m.f) + ' mm/min' : 'Eilgang']];
+  const it = [['Zeit', tfmt(S.T) + ' / ' + tfmt(S.P.T)], ['Hub', pp ? (pi + 1) + ' von ' + S.P.passes.length : '–'], ['Z', fmt(p.z)], ['X', fmt(-2 * p.t)],
+    ['Vorschub', p.m.k === 'f' && p.m.f ? fmtF(p.m.f) + ' mm/min' : 'Eilgang']];
   $('read').innerHTML = it.map(([a, b]) => `<span>${a} <b>${esc(b)}</b></span>`).join('');
   $('scrub').value = S.P.T ? Math.round(S.T / S.P.T * 1000) : 1000;
 }
@@ -393,42 +579,51 @@ function render(o, P, L) {
   const vc = Math.PI * o.D * o.n / 60000, Dn = o.D - 2 * P.depth, nC = vc * 60000 / (Math.PI * Dn);
   const per = 2 * P.depth, left = per > 0 ? Math.max(0, Math.floor((o.D - o.Dmin) / per)) : 0;
   const pR = P.passes.find(p => p.t === 'R'), pF = P.passes.find(p => p.t === 'F');
-  // Restverschleiß nach Simulation
-  let lo = 1e9, hi = -1e9, C = contour(o);
-  const mL = (o.eL === 'none' ? 0 : o.sL) + (o.tool === 'single' ? o.rd : o.bdF) + 0.2, mR = (o.eR === 'none' ? 0 : o.sR) + (o.tool === 'single' ? o.rd : o.bdF) + 0.2;
-  for (let k = 0; k < S.n; k++) { if (!S.wheel[k]) continue; const z = S.z0 + (k + .5) * S.c; if (z < -o.B + mL || z > -mR) continue; const dev = S.e[k] - (P.depth + C(z)); lo = Math.min(lo, dev); hi = Math.max(hi, dev); }
-  if (hi > 0.001) L.push({ l: 'warn', t: '<b>Scheibe nicht vollständig ausgerichtet:</b> Verschleißstellen bis ' + de(hi, 4) + ' mm bleiben stehen. Gesamtabrichtbetrag mindestens ' + de(o.wear + o.aF * Math.max(1, o.nF), 3) + ' mm, z. B. ' + Math.ceil(o.wear / Math.max(o.aR, 1e-6)) + ' Schrupphübe.' });
-  else L.push({ l: 'ok', t: '<b>Profil vollständig ausgerichtet</b>, Formabweichung ' + de(Math.max(0, hi - lo) * 1000, 1) + ' µm.' });
-  const stats = [['Dauer', tfmt(P.T) + ' min'], ['Ø nachher', de(Dn, 3) + ' mm', Dn < o.Dmin], ['n für gleiche vc', de(nC, 0) + ' 1/min', nC > o.nmax],
-    ['Abrichtvorschub Schlichten', pF ? de(pF.vf, 0) + ' mm/min' : '–'], ['Abrichtungen bis Mindest-Ø', de(left, 0)], ['Werkstücke pro Scheibe', de(left * o.parts, 0)]];
+  let dmax = 0, dz = 0, cnt = 0;
+  for (let k = 0; k < S.n; k++) { if (!S.wheel[k]) continue; const z = S.z0 + (k + .5) * S.c; if (P.skip(z)) continue; const t = P.tgt(z); if (!Number.isFinite(t)) continue; cnt++;
+    const dev = S.e[k] - t; if (Math.abs(dev) > Math.abs(dmax)) { dmax = dev; dz = z; } }
+  if (cnt && dmax > 0.002) L.push({ l: 'warn', t: '<b>Kontur nicht erreicht: ' + de(dmax, 4) + ' mm zu tief</b> bei Z ' + fmt(dz) + '. Der Diamant passt dort nicht hinein (Innenradius kleiner als Spitzenradius, Flanke zu steil) oder Rundlauf überschreitet den Abrichtbetrag.' });
+  else if (cnt && dmax < -0.002) L.push({ l: 'warn', t: '<b>Scheibe nicht vollständig ausgerichtet:</b> bei Z ' + fmt(dz) + ' bleiben ' + de(-dmax, 4) + ' mm stehen. Mehr Hübe oder größeren Abrichtbetrag. In Innenecken bleibt wegen des Spitzenradius immer etwas stehen.' });
+  else if (cnt) L.push({ l: 'ok', t: '<b>Kontur erreicht</b>, Abweichung höchstens ' + de(Math.abs(dmax) * 1000, 1) + ' µm (steile Flanken ausgenommen).' });
+  const stats = [['Dauer', tfmt(P.T) + ' min'], ['Hübe', String(P.passes.length)], ['Ø nachher', de(Dn, 3) + ' mm', Dn < o.Dmin], ['n für gleiche vc', de(nC, 0) + ' 1/min', nC > o.nmax],
+    ['Abrichtungen bis Mindest-Ø', de(left, 0)], ['Werkstücke pro Scheibe', de(left * o.parts, 0)]];
   $('stats').innerHTML = stats.map(([a, b, bad]) => `<div class="stat${bad ? ' bad' : ''}"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
   $('ud').innerHTML = [pR, pF].filter(Boolean).map(p => `<span>${p.t === 'R' ? 'Schruppen' : 'Schlichten'} <b>${de(p.ud, 1)}</b></span><div class="tr"><div class="mk" style="left:calc(${Math.min(100, p.ud / 15 * 100)}% - 2px)"></div></div>`).join('')
     + '<span></span><div class="lb"><span>offen, aggressiv</span><span>2 bis 8 üblich</span><span>geschlossen, fein</span></div>';
-  const rows = [['Abrichtwerkzeug', o.tool === 'single' ? 'Einkorndiamant, rd ' + de(o.rd) + ' mm' : 'Fliese, bd ' + de(o.bdF) + ' mm'], ['Scheibe Ø vorher / nachher', de(o.D, 3) + ' / ' + de(Dn, 3) + ' mm'],
+  const nR = P.passes.filter(p => p.t === 'R').length;
+  const prof = o.pmode === 'free' ? [['Profil', 'freie Kontur, ' + P.ref.length + ' Bahnpunkte, Abrichtbetrag gesamt ' + de(P.sLast - P.sFirst, 3) + ' mm'], ['Radiuskompensation', o.comp === 'on' && o.tool === 'single' ? 'ja, rd ' + de(o.rd) + ' mm' : 'nein']]
+    : [['Kante links', o.eL === 'none' ? 'scharf' : (o.eL === 'r' ? 'Radius ' : 'Fase ') + de(o.sL) + ' mm'], ['Kante rechts', o.eR === 'none' ? 'scharf' : (o.eR === 'r' ? 'Radius ' : 'Fase ') + de(o.sR) + ' mm']];
+  const rows = [['Abrichtwerkzeug', o.tool === 'single' ? 'Einkorndiamant, rd ' + de(o.rd) + ' mm, ' + de(o.cone, 0) + '°' : 'Fliese, bd ' + de(o.bdF) + ' mm'], ['Scheibe Ø vorher / nachher', de(o.D, 3) + ' / ' + de(Dn, 3) + ' mm'],
     ['Scheibendrehzahl beim Abrichten', o.n + ' 1/min'],
-    ...(pR ? [['Schruppen: Betrag × Hübe', de(o.aR, 4) + ' mm × ' + o.nR], ['Schruppen: Vorschub', de(pR.vf, 0) + ' mm/min (fad ' + de(pR.fad, 3) + ', Ud ' + de(pR.ud, 1) + ')']] : []),
+    ...(pR ? [['Schruppen: Betrag × Hübe', de(o.aR, 4) + ' mm × ' + nR], ['Schruppen: Vorschub', de(pR.vf, 0) + ' mm/min (fad ' + de(pR.fad, 3) + ', Ud ' + de(pR.ud, 1) + ')']] : []),
     ...(pF ? [['Schlichten: Betrag × Hübe', de(o.aF, 4) + ' mm × ' + o.nF], ['Schlichten: Vorschub', de(pF.vf, 0) + ' mm/min (fad ' + de(pF.fad, 3) + ', Ud ' + de(pF.ud, 1) + ')']] : []),
-    ['Leerhübe', String(o.nS)], ['Überlauf je Seite', de(o.ov) + ' mm'],
-    ['Kante links', o.eL === 'none' ? 'scharf' : (o.eL === 'r' ? 'Radius ' : 'Fase ') + de(o.sL) + ' mm'], ['Kante rechts', o.eR === 'none' ? 'scharf' : (o.eR === 'r' ? 'Radius ' : 'Fase ') + de(o.sR) + ' mm'],
-    ['Abrichtintervall', 'alle ' + o.parts + ' Werkstücke']];
+    ['Leerhübe', String(o.nS)], ...(o.pmode === 'free' ? [] : [['Überlauf je Seite', de(o.ov) + ' mm']]), ...prof, ['Abrichtintervall', 'alle ' + o.parts + ' Werkstücke']];
   $('sheet').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('');
-  sheetText = 'Abricht-Pictogramm Studer Favorit\n' + rows.map(([a, b]) => '   ' + a + ': ' + b).join('\n');
+  sheetText = 'Abrichten Studer Favorit\n' + rows.map(([a, b]) => '   ' + a + ': ' + b).join('\n');
   const all = []; for (const l of ['err', 'warn', 'ok', 'info']) all.push(...L.filter(x => x.l === l));
   $('checks').innerHTML = all.map(x => `<li class="${x.l}">${x.t}</li>`).join('');
 }
 
 /* ---------- Ablauf ---------- */
+function fail(list) { S.P = null; $('checks').innerHTML = list.map(t => `<li class="err">${t}</li>`).join(''); $('code').value = ''; $('stats').innerHTML = ''; for (const c of ['c1', 'c2']) prep($(c)); }
 function run() {
-  const o = read(); S.o = o; F.dataset.tool = o.tool;
-  const need = { D: 'Scheiben-Ø', B: 'Breite', n: 'Drehzahl', vmax: 'max. vc', nmax: 'max. Spindeldrehzahl', fInf: 'Zustellvorschub', rapid: 'Eilgang', udR: 'Ud Schruppen', udF: 'Ud Schlichten', parts: 'Werkstücke' };
+  const o = read(); S.o = o; F.dataset.tool = o.tool; F.dataset.pmode = o.pmode; $('cerr').textContent = '';
+  const need = { D: 'Scheiben-Ø', B: 'Breite', n: 'Drehzahl', vmax: 'max. vc', nmax: 'max. Spindeldrehzahl', fInf: 'Zustellvorschub', rapid: 'Eilgang', udR: 'Ud Schruppen', udF: 'Ud Schlichten', parts: 'Werkstücke', cone: 'Kegelwinkel' };
   if (o.tool === 'single') need.rd = 'Spitzenradius'; else need.bdF = 'wirksame Breite';
-  const bad = Object.keys(need).filter(k => !(o[k] > 0)).map(k => ({ l: 'err', t: '<b>' + need[k] + '</b> muss größer als 0 sein.' }));
-  for (const k of ['aR', 'aF', 'nR', 'nF', 'nS', 'wear', 'ov', 'sL', 'sR', 'Dmin']) if (!(o[k] >= 0)) bad.push({ l: 'err', t: '<b>' + k + '</b> ist ungültig.' });
-  if (o.nR + o.nF + o.nS === 0) bad.push({ l: 'err', t: '<b>Keine Hübe</b> eingestellt.' });
-  if (o.nR + o.nF + o.nS > 200) bad.push({ l: 'err', t: '<b>Zu viele Hübe.</b>' });
-  if (bad.length) { S.P = null; $('checks').innerHTML = bad.map(x => `<li class="err">${x.t}</li>`).join(''); $('code').value = ''; return; }
-  S.P = plan(o); simReset(); advanceTo(S.P.T);
-  $('code').value = iso(o, S.P);
+  if (o.pmode === 'free') need.aR = 'Abrichtbetrag Schruppen';
+  const bad = Object.keys(need).filter(k => !(o[k] > 0)).map(k => '<b>' + need[k] + '</b> muss größer als 0 sein.');
+  for (const k of ['aR', 'aF', 'nR', 'nF', 'nS', 'wear', 'ov', 'sL', 'sR', 'Dmin']) if (!(o[k] >= 0)) bad.push('<b>' + k + '</b> ist ungültig.');
+  if (o.pmode !== 'free' && o.nR + o.nF + o.nS === 0) bad.push('<b>Keine Hübe</b> eingestellt.');
+  if (o.nR + o.nF + o.nS > 2000) bad.push('<b>Zu viele Hübe.</b>');
+  if (o.cone >= 180) bad.push('<b>Kegelwinkel</b> muss unter 180° liegen.');
+  if (bad.length) return fail(bad);
+  if (o.pmode === 'free') {
+    const pc = parseContour(o.contour);
+    if (pc.err.length) { $('cerr').textContent = pc.err.slice(0, 6).join('\n'); return fail(['<b>Kontur fehlerhaft:</b> ' + esc(pc.err[0])]); }
+    const P = planFree(o, pc); if (P.error) return fail(['<b>' + esc(P.error) + '</b>']);
+    if (!P.passes.length) return fail(['<b>Keine Hübe:</b> Schlicht- oder Leerhübe einstellen.']);
+    S.P = P; simReset(); advanceTo(P.T); $('code').value = isoFree(o, P);
+  } else { S.P = planStd(o); simReset(); advanceTo(S.P.T); $('code').value = isoStd(o, S.P); }
   render(o, S.P, validate(o, S.P)); draw();
 }
 let last = 0, tm = 0;
@@ -439,7 +634,7 @@ $('play').addEventListener('click', () => { if (!S.P) return; if (S.playing) ret
 $('toStart').addEventListener('click', () => { if (!S.P) return; stop(); simReset(); draw(); });
 $('toEnd').addEventListener('click', () => { if (!S.P) return; stop(); advanceTo(S.P.T); draw(); });
 $('scrub').addEventListener('input', e => { if (!S.P) return; stop(); advanceTo(S.P.T * e.target.value / 1000); draw(); });
-F.addEventListener('input', () => { save(); stop(); clearTimeout(tm); tm = setTimeout(run, 200); });
+F.addEventListener('input', () => { save(); stop(); clearTimeout(tm); tm = setTimeout(run, 300); });
 F.addEventListener('submit', e => e.preventDefault());
 const note = (id, t) => { $(id).textContent = t; setTimeout(() => { if ($(id).textContent === t) $(id).textContent = ''; }, 4000); };
 async function copy(text, id, el) { try { await navigator.clipboard.writeText(text); note(id, 'In die Zwischenablage kopiert.'); } catch (e) { if (el) { el.focus(); el.select(); } note(id, 'Kopieren nicht erlaubt: markieren und Strg+C.'); } }
