@@ -38,7 +38,25 @@ input[type=number],input[type=text],select{font-size:16px;padding:8px 9px;min-he
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--sl);outline-offset:1px}
 .u{color:var(--mut);font-size:12px}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
-#f[data-tool=single] .fl,#f[data-tool=fliese] .sg,#f[data-pmode=std] .free,#f[data-pmode=free] .std{display:none}
+#f[data-tool=single] .fl,#f[data-tool=fliese] .sg,#f[data-pmode=std] .free,#f[data-pmode=free] .std,#f[data-pmode=pic] .std,#f:not([data-pmode=pic]) .pic,#f:not([data-pmode=free]) .code{display:none}
+.pbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:64px;font-size:13px}
+.ic{width:40px;height:28px;flex:none}.ic .w{fill:var(--whl)}.ic .e{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round}.ic .d{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}.ic .p{fill:var(--red)}
+.plist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.plist li{display:grid;grid-template-columns:minmax(0,1fr) 36px 36px 36px;gap:3px;align-items:stretch}
+.prow{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 8px;min-height:48px}
+.prow span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.prow b{font-weight:600;font-size:14px}.prow small{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist li.sel .prow{border:2px solid var(--sl);background:var(--pan)}.plist li.bad .prow{border-left:4px solid var(--red)}
+.pmini{padding:0;min-height:48px;font-size:16px}.pmini:disabled{opacity:.35;cursor:default}
+.pedit{margin-top:10px;padding:10px;border:2px solid var(--sl);border-radius:6px}
+.phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.phead b{font-size:16px}
+#pprev{width:100%;height:auto;display:block;margin-top:10px;background:var(--pan);border-radius:6px}
+#pprev .pw{fill:var(--whl)}#pprev .pax{stroke:var(--mut);stroke-dasharray:4 4;stroke-width:1;fill:none}#pprev .pt{fill:var(--mut);font-size:17px}
+#pprev .pc{fill:none;stroke:var(--ink);stroke-width:2}#pprev .pcs{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
+#pprev .pn{cursor:pointer}#pprev .pn circle{fill:var(--bg);stroke:var(--ink);stroke-width:1}#pprev .pn text{font-size:16px;fill:var(--ink);font-weight:600}#pprev .pn.on circle{fill:var(--red);stroke:var(--red)}#pprev .pn.on text{fill:#fff}
+#pprev .pst{fill:var(--ink)}#pprev .pst.on{fill:var(--red)}
+details.pc summary{cursor:pointer;font-size:14px;color:var(--sl);min-height:32px;padding-top:6px}
+#pcode{font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--codebg);border:1px solid var(--line);border-radius:4px;padding:8px;margin:4px 0 0;overflow-x:auto}
 #contour{min-height:300px;font-size:14px}
 .cerr{color:var(--red);font-size:13px;white-space:pre-wrap;margin:0}
 .work{padding:12px 20px 40px;display:flex;flex-direction:column;gap:18px}
@@ -89,6 +107,36 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
 <main class="app">
 <form id="f" data-tool="single" data-pmode="std" autocomplete="off">
   <fieldset>
+    <legend>Scheibenprofil</legend>
+    <div class="g">
+      <label class="w">Profil
+        <select id="pmode"><option value="std">Gerade mit Kanten (Radius / Fase)</option><option value="pic">Freie Kontur mit Pictogrammen</option><option value="free">Freie Kontur in G-Code</option></select></label>
+      <label class="w free">Ausgangszustand
+        <select id="start"><option value="pre">Scheibe ist schon profiliert (nachrichten)</option><option value="flat">Aus gerader Scheibe profilieren</option></select></label>
+      <label class="w free">Diamantradius
+        <select id="comp"><option value="on">Kontur = Scheibenform, Radius wird kompensiert</option><option value="off">Kontur = Bahn der Diamantspitze</option></select></label>
+      <label class="w code">Scheibenkontur in G-Code <span class="u">Z nach rechts, X nach oben (Ø, X0 = Umfang), G2 im Uhrzeigersinn</span><textarea id="contour" spellcheck="false"></textarea></label>
+      <div class="code ctl" style="grid-column:1/-1"><button type="button" id="toPic">In Pictogramme übernehmen</button></div>
+      <div class="pic" style="grid-column:1/-1">
+        <p class="hint" style="margin:0 0 8px">Pictogramm antippen, Werte eintragen. Neue Elemente kommen hinter das markierte. Z nach rechts, X im Durchmesser, X0 = Scheibenumfang, Z0 = rechte Kante.</p>
+        <div class="pbar" id="pbar"></div>
+        <ol class="plist" id="plist" aria-label="Konturelemente"></ol>
+        <div class="pedit" id="pedit"></div>
+        <svg id="pprev" viewBox="0 0 600 60" role="img" aria-label="Vorschau der Scheibenkontur"></svg>
+        <div class="ctl" style="margin-top:8px"><button type="button" id="pundo">Rückgängig</button><button type="button" id="pimp">Aus G-Code übernehmen</button><button type="button" id="pdef">Beispiel</button></div>
+        <details class="pc"><summary>Erzeugter Konturcode</summary><pre id="pcode"></pre></details>
+        <input type="hidden" id="pic">
+      </div>
+      <p class="cerr free" id="cerr" style="grid-column:1/-1"></p>
+      <label class="std">Kante links (Z−B)
+        <select id="eL"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
+      <label class="std">Größe links <span class="u">mm</span><input type="number" id="sL" value="1" step="0.1"></label>
+      <label class="std">Kante rechts (Z0)
+        <select id="eR"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
+      <label class="std">Größe rechts <span class="u">mm</span><input type="number" id="sR" value="1" step="0.1"></label>
+    </div>
+  </fieldset>
+  <fieldset>
     <legend>Schleifscheibe</legend>
     <div class="g">
       <label>Ø aktuell <span class="u">mm</span><input type="number" id="D" value="500" step="0.1"></label>
@@ -123,25 +171,6 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
       <label>Leerhübe ohne Zustellung <span class="u">Anzahl</span><input type="number" id="nS" value="1" step="1" min="0"></label>
       <label>Zustellvorschub <span class="u">mm/min</span><input type="number" id="fInf" value="50" step="5"></label>
       <p class="hint free" style="grid-column:1/-1;margin:0">Bei freier Kontur werden die Schrupphübe aus Konturtiefe und Abrichtbetrag berechnet.</p>
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>Scheibenprofil</legend>
-    <div class="g">
-      <label class="w">Profil
-        <select id="pmode"><option value="std">Gerade mit Kanten (Radius / Fase)</option><option value="free">Freie Kontur (G-Code)</option></select></label>
-      <label class="w free">Ausgangszustand
-        <select id="start"><option value="pre">Scheibe ist schon profiliert (nachrichten)</option><option value="flat">Aus gerader Scheibe profilieren</option></select></label>
-      <label class="w free">Diamantradius
-        <select id="comp"><option value="on">Kontur = Scheibenform, Radius wird kompensiert</option><option value="off">Kontur = Bahn der Diamantspitze</option></select></label>
-      <label class="w free">Scheibenkontur in G-Code <span class="u">Z nach rechts, X nach oben (Ø, X0 = Umfang), G2 im Uhrzeigersinn</span><textarea id="contour" spellcheck="false"></textarea></label>
-      <p class="cerr free" id="cerr" style="grid-column:1/-1"></p>
-      <label class="std">Kante links (Z−B)
-        <select id="eL"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
-      <label class="std">Größe links <span class="u">mm</span><input type="number" id="sL" value="1" step="0.1"></label>
-      <label class="std">Kante rechts (Z0)
-        <select id="eR"><option value="none">scharf</option><option value="r">Radius</option><option value="c">Fase 45°</option></select></label>
-      <label class="std">Größe rechts <span class="u">mm</span><input type="number" id="sR" value="1" step="0.1"></label>
     </div>
   </fieldset>
   <fieldset>
@@ -220,9 +249,9 @@ G3 X-2.8 Z-62.732 R2.0  (Radius 2 bis 60 Grad)
 G1 X-7.192 Z-64.0   (Flanke 60 Grad)
 G1 Z-66.0`;
 
-function read() { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => { o[e.id] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? parseFloat(e.value) : e.value.trim(); }); return o; }
-function save() { try { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => o[e.id] = e.type === 'checkbox' ? e.checked : e.value); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {} if (!$('contour').value.trim()) $('contour').value = EXAMPLE; if ($('prog').value.trim() === '9000') $('prog').value = '5000'; }
+function read() { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => { if (!e.id) return; o[e.id] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? parseFloat(e.value) : e.value.trim(); }); o.pmodeRaw = o.pmode; o.cin = o.pmode === 'pic' ? 'pic' : 'code'; if (o.pmode === 'pic') o.pmode = 'free'; return o; }
+function save() { try { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => { if (e.id) o[e.id] = e.type === 'checkbox' ? e.checked : e.value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {} if (!$('contour').value.trim()) $('contour').value = EXAMPLE; if ($('prog').value.trim() === '9000') $('prog').value = '5000'; picLoad($('pic').value); $('pic').value = JSON.stringify(PIC); picRender(true); }
 
 /* ---------- Diamant ---------- */
 // Höhe der Diamantflanke über der Spitze bei seitlichem Abstand dz (Spitze rund, dann Kegel)
@@ -286,7 +315,7 @@ function parseContour(txt) {
     if ('R' in w) {
       const R = w.R, dz = p.z - cur.z, dr = p.r - cur.r, d = Math.hypot(dz, dr);
       if (d < 1e-9) { err.push('Zeile ' + (i + 1) + ': Kreis mit R braucht verschiedene Start- und Endpunkte.'); return; }
-      if (d > 2 * Math.abs(R) + 1e-6) { err.push('Zeile ' + (i + 1) + ': Radius ' + R + ' zu klein für den Abstand ' + fmt(d) + '.'); return; }
+      if (d > 2 * Math.abs(R) + 2e-3) { err.push('Zeile ' + (i + 1) + ': Radius ' + R + ' zu klein für den Abstand ' + fmt(d) + '.'); return; }
       const h = Math.sqrt(Math.max(0, R * R - d * d / 4)), mz = (cur.z + p.z) / 2, mr = (cur.r + p.r) / 2, uz = -dr / d, ur = dz / d;
       const side = (g === 3 ? 1 : -1) * (R > 0 ? 1 : -1);
       c = { z: mz + side * h * uz, r: mr + side * h * ur };
@@ -504,7 +533,7 @@ function validate(o, P) {
     const gam = 90 - o.cone / 2, pts = P.pc.pts, bad = new Set();
     for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (a.z > 0 && b.z > 0 || a.z < -o.B && b.z < -o.B) continue;
       const ang = Math.atan2(Math.abs(b.r - a.r), Math.abs(b.z - a.z)) * 180 / Math.PI; if (ang > gam + 0.5) bad.add(b.line + 1); }
-    if (bad.size) add('warn', '<b>Flanke steiler als ' + de(gam, 0) + '°</b> (Zeile ' + [...bad].slice(0, 8).join(', ') + '): der Kegel des Diamanten (' + de(o.cone, 0) + '°) streift die Flanke. Diamant schräg stellen oder Kontur flacher.');
+    if (bad.size) add('warn', '<b>Flanke steiler als ' + de(gam, 0) + '°</b> (' + (S.lmap ? 'Element ' + [...new Set([...bad].map(l => S.lmap[l]).filter(Boolean))].slice(0, 8).join(', ') : 'Zeile ' + [...bad].slice(0, 8).join(', ')) + '): der Kegel des Diamanten (' + de(o.cone, 0) + '°) streift die Flanke. Diamant schräg stellen oder Kontur flacher.');
     const cov0 = Number.isFinite(P.cAt(0)) && Number.isFinite(P.cAt(-o.B));
     if (!cov0) add('warn', '<b>Kontur deckt die Scheibe nicht ganz ab.</b> Sie sollte rechts bei Z > 0 beginnen und links bei Z < -' + de(o.B, 0) + ' enden, sonst bleiben Kanten unbearbeitet.');
     const P0 = P.pc.pts[0], PN = P.pc.pts[P.pc.pts.length - 1];
@@ -592,6 +621,224 @@ function readout(p) {
   $('scrub').value = S.P.T ? Math.round(S.T / S.P.T * 1000) : 1000;
 }
 
+/* ---------- Pictogramm-Editor für freie Konturen ---------- */
+const r4 = v => Math.round(v * 10000) / 10000;
+const PT = {
+  start: { n: 'Startpunkt', f: [['z', 'Z', 'mm'], ['x', 'X', 'mm, Ø']] },
+  lz: { n: 'Gerade Z', f: [['z', 'Z Ende', 'mm']] },
+  lx: { n: 'Gerade X', f: [['x', 'X Ende', 'mm, Ø']] },
+  sl: { n: 'Schräge', f: [['m', 'Eingabe', [['xz', 'Endpunkt Z und X'], ['za', 'Z Ende und Winkel']]], ['z', 'Z Ende', 'mm'], ['x', 'X Ende', 'mm, Ø'], ['a', 'Winkel', '° zur Z-Achse, + geht in die Scheibe']] },
+  arc: { n: 'Bogen', f: [['z', 'Z Ende', 'mm'], ['x', 'X Ende', 'mm, Ø'], ['r', 'Radius R', 'mm'], ['k', 'Form', [['vex', 'konvex, Kante rund'], ['cav', 'konkav, Hohlkehle']]]] },
+  fil: { n: 'Rundung', f: [['r', 'Radius R', 'mm']] },
+  cha: { n: 'Fase', f: [['c', 'Fasenlänge', 'mm je Seite']] } };
+const ICON = {
+  start: '<path class="w" d="M4 15H36V26H4Z"/><path class="d" d="M30 7V15"/><circle class="p" cx="30" cy="7" r="3"/>',
+  lz: '<path class="w" d="M4 12H36V26H4Z"/><path class="e" d="M6 12H34"/>',
+  lx: '<path class="w" d="M4 8H20V18H36V26H4Z"/><path class="e" d="M20 6V20"/>',
+  sl: '<path class="w" d="M4 8H13L27 18H36V26H4Z"/><path class="e" d="M13 8L27 18"/>',
+  arc: '<path class="w" d="M4 9H17A10 10 0 0 1 27 19V26H4Z"/><path class="e" d="M17 9A10 10 0 0 1 27 19"/>',
+  fil: '<path class="w" d="M4 9H22A6 6 0 0 1 28 15V26H4Z"/><path class="d" d="M22 9H28V15"/><path class="e" d="M22 9A6 6 0 0 1 28 15"/>',
+  cha: '<path class="w" d="M4 9H23L28 14V26H4Z"/><path class="d" d="M23 9H28V14"/><path class="e" d="M23 9L28 14"/>' };
+const icon = t => '<svg class="ic" viewBox="0 0 40 28" aria-hidden="true">' + ICON[t] + '</svg>';
+const PIC_DEF = [{ t: 'start', z: 2, x: -5 }, { t: 'sl', m: 'xz', z: -0.5, x: 0, a: 45 }, { t: 'lz', z: -30 }, { t: 'sl', m: 'xz', z: -45, x: -0.8, a: 1 },
+  { t: 'lz', z: -61 }, { t: 'fil', r: 1.5 }, { t: 'sl', m: 'za', z: -66, x: -15, a: 55 }];
+let PIC = [], SEL = 0, picSelf = false, UNDO = [];
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const nz = v => de(v, 4);
+
+function arcCenter(p) {
+  const dz = p.b.z - p.a.z, dr = p.b.r - p.a.r, d = Math.hypot(dz, dr), h = Math.sqrt(Math.max(0, p.R * p.R - d * d / 4)), s = p.cw ? -1 : 1;
+  return { z: (p.a.z + p.b.z) / 2 + s * h * -dr / d, r: (p.a.r + p.b.r) / 2 + s * h * dz / d };
+}
+function picBuild(els) {
+  const err = [], P = [], C = [], info = [];
+  if (!els.length || els[0].t !== 'start') return { err: ['Element 1 muss der Startpunkt sein.'], P: [], info: [] };
+  const s0 = els[0]; if (!isNum(s0.z) || !isNum(s0.x)) err.push('Element 1 Startpunkt: Z und X eintragen.');
+  let cur = { z: isNum(s0.z) ? s0.z : 0, r: isNum(s0.x) ? s0.x / 2 : 0 }; info[0] = { e: { ...cur } };
+  const arcs = [];
+  for (let i = 1; i < els.length; i++) {
+    const e = els[i], n = 'Element ' + (i + 1) + ' ' + PT[e.t].n + ': '; info[i] = { s: { ...cur }, e: { ...cur } };
+    if (e.t === 'fil' || e.t === 'cha') {
+      const v = e.t === 'fil' ? e.r : e.c;
+      if (!(isNum(v) && v > 0)) { err.push(n + (e.t === 'fil' ? 'Radius' : 'Fasenlänge') + ' größer 0 eintragen.'); continue; }
+      if (C.length && C[C.length - 1].at === P.length) { err.push(n + 'an dieser Ecke ist schon eine Rundung oder Fase.'); continue; }
+      C.push({ t: e.t, v, at: P.length, el: i, n }); continue;
+    }
+    let b;
+    if (e.t === 'lz') { if (!isNum(e.z)) { err.push(n + 'Z eintragen.'); continue; } b = { z: e.z, r: cur.r }; }
+    else if (e.t === 'lx') { if (!isNum(e.x)) { err.push(n + 'X eintragen.'); continue; } b = { z: cur.z, r: e.x / 2 }; }
+    else if (e.t === 'sl') {
+      if (!isNum(e.z)) { err.push(n + 'Z eintragen.'); continue; }
+      if (e.m === 'za') { if (!isNum(e.a) || Math.abs(e.a) >= 89.9) { err.push(n + 'Winkel zwischen -89,9 und 89,9° eintragen.'); continue; }
+        b = { z: e.z, r: cur.r - Math.abs(e.z - cur.z) * Math.tan(e.a * Math.PI / 180) }; }
+      else { if (!isNum(e.x)) { err.push(n + 'X eintragen.'); continue; } b = { z: e.z, r: e.x / 2 }; }
+    } else {
+      if (!isNum(e.z) || !isNum(e.x) || !(isNum(e.r) && e.r > 0)) { err.push(n + 'Z, X und Radius eintragen.'); continue; }
+      b = { z: e.z, r: e.x / 2 }; const d = Math.hypot(b.z - cur.z, b.r - cur.r);
+      if (d > 2 * e.r + 1e-6) { err.push(n + 'Radius ' + nz(e.r) + ' zu klein: Start bis Ende sind ' + nz(d) + ' mm, Radius mindestens ' + nz(d / 2) + '.'); continue; }
+    }
+    if (Math.hypot(b.z - cur.z, b.r - cur.r) < 1e-6) { err.push(n + 'Endpunkt ist gleich dem Startpunkt.'); continue; }
+    const pr = { t: e.t === 'arc' ? 'A' : 'L', a: { ...cur }, b, el: i };
+    if (e.t === 'arc') { pr.R = e.r; pr.vex = e.k !== 'cav'; arcs.push(pr); }
+    P.push(pr); cur = { ...b }; info[i].e = { ...cur };
+  }
+  if (!P.length && !err.length) err.push('Nach dem Startpunkt mindestens ein Element anlegen.');
+  const dir = P.length ? Math.sign(P[P.length - 1].b.z - P[0].a.z) || -1 : -1;
+  arcs.forEach(p => { p.cw = p.vex ? dir > 0 : dir < 0; });
+  for (const c of [...C].sort((x, y) => y.at - x.at)) {
+    const A = P[c.at - 1], B = P[c.at];
+    if (!A || !B) { err.push(c.n + 'braucht davor und danach ein Element.'); continue; }
+    if (A.t !== 'L' || B.t !== 'L') { err.push(c.n + 'geht nur zwischen zwei Geraden oder Schrägen. Für Bögen Endpunkte selbst setzen.'); continue; }
+    const la = Math.hypot(A.b.z - A.a.z, A.b.r - A.a.r), lb = Math.hypot(B.b.z - B.a.z, B.b.r - B.a.r);
+    const u1 = { z: (A.b.z - A.a.z) / la, r: (A.b.r - A.a.r) / la }, u2 = { z: (B.b.z - B.a.z) / lb, r: (B.b.r - B.a.r) / lb };
+    const cr = u1.z * u2.r - u1.r * u2.z, turn = Math.atan2(Math.abs(cr), u1.z * u2.z + u1.r * u2.r);
+    if (turn < 0.002) { err.push(c.n + 'hier ist keine Ecke, die Nachbarn liegen in einer Linie.'); continue; }
+    if (turn > Math.PI - 0.01) { err.push(c.n + 'die Nachbarelemente laufen zurück.'); continue; }
+    const t = c.t === 'fil' ? c.v * Math.tan(turn / 2) : c.v;
+    if (t > la + 1e-6 || t > lb + 1e-6) { const mx = Math.min(la, lb);
+      err.push(c.n + (c.t === 'fil' ? 'Radius zu groß, hier passt höchstens R ' + nz(mx / Math.tan(turn / 2)) : 'Fase zu lang, hier passen höchstens ' + nz(mx)) + ' mm.'); continue; }
+    const V = A.b, T1 = { z: V.z - u1.z * t, r: V.r - u1.r * t }, T2 = { z: V.z + u2.z * t, r: V.r + u2.r * t };
+    A.b = T1; B.a = T2;
+    P.splice(c.at, 0, c.t === 'fil' ? { t: 'A', a: T1, b: T2, R: c.v, cw: cr < 0, el: c.el } : { t: 'L', a: T1, b: T2, el: c.el });
+  }
+  const Q = P.filter(p => Math.hypot(p.b.z - p.a.z, p.b.r - p.a.r) > 1e-7);
+  const lines = ['(Kontur aus Pictogrammen, ' + els.length + ' Elemente)', 'G90'], lmap = {};
+  if (Q.length) {
+    lines.push('G0 X' + fmt(2 * Q[0].a.r) + ' Z' + fmt(Q[0].a.z) + ' (1 Startpunkt)'); lmap[lines.length] = 1;
+    for (const p of Q) { lines.push((p.t === 'L' ? 'G1' : p.cw ? 'G2' : 'G3') + ' X' + fmt(2 * p.b.r) + ' Z' + fmt(p.b.z) + (p.t === 'A' ? ' R' + fmt(p.R) : '') + ' (' + (p.el + 1) + ' ' + PT[els[p.el].t].n + ')'); lmap[lines.length] = p.el + 1; }
+  }
+  return { err, P: Q, info, dir, code: lines.join('\n'), lmap };
+}
+function picImport(txt) {
+  const pc = parseContour(txt); if (pc.err.length) return { err: pc.err };
+  const els = [], arcs = []; let cur = null, g = 1, inc = false, kx = null, kz = null;
+  for (const raw of txt.split(/\r?\n/)) {
+    let s = raw.replace(/\(.*?\)/g, '').replace(/;.*$/, '').replace(/[:*]\s*$/, '').trim().toUpperCase();
+    if (!s || s === '%' || /^O\d+/.test(s)) continue; s = s.replace(/^N\d+\s*/, '');
+    const w = {}, gs = []; for (const m of s.matchAll(/([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) { if (m[1] === 'G') gs.push(+m[2]); else w[m[1]] = +m[2]; }
+    if (gs.includes(90)) inc = false; if (gs.includes(91)) inc = true; for (const x of gs) if ([0, 1, 2, 3].includes(x)) g = x;
+    if (gs.includes(4) || !['X', 'Z', 'U', 'W'].some(k => k in w)) continue;
+    if (!cur) { if ('X' in w) kx = w.X; if ('Z' in w) kz = w.Z; if (kx === null || kz === null) continue; cur = { z: kz, x: kx }; els.push({ t: 'start', z: r4(kz), x: r4(kx) }); continue; }
+    const p = { z: 'Z' in w ? (inc ? cur.z + w.Z : w.Z) : cur.z + (w.W || 0), x: 'X' in w ? (inc ? cur.x + w.X : w.X) : cur.x + (w.U || 0) };
+    const dz = Math.abs(p.z - cur.z) > 1e-7, dx = Math.abs(p.x - cur.x) > 1e-7; if (!dz && !dx) continue;
+    if (g <= 1) els.push(dz && dx ? { t: 'sl', m: 'xz', z: r4(p.z), x: r4(p.x), a: r4(Math.atan2(Math.abs(p.x - cur.x) / 2, Math.abs(p.z - cur.z)) * 180 / Math.PI * (p.x < cur.x ? 1 : -1)) } : dz ? { t: 'lz', z: r4(p.z) } : { t: 'lx', x: r4(p.x) });
+    else { if ('R' in w && w.R < 0) return { err: ['Bögen über 180° (negatives R) gehen nur im G-Code-Modus.'] };
+      const e = { t: 'arc', z: r4(p.z), x: r4(p.x), r: r4('R' in w ? w.R : Math.hypot(w.I || 0, w.K || 0)), k: 'vex' }; arcs.push([e, g]); els.push(e); }
+    cur = p;
+  }
+  if (els.length < 2) return { err: ['Keine Bewegung gefunden.'] };
+  const dir = Math.sign(cur.z - els[0].z) || -1; arcs.forEach(([e, gg]) => { e.k = (gg === 2) === (dir > 0) ? 'vex' : 'cav'; });
+  return { els, err: [] };
+}
+function picSum(e) {
+  const X = v => 'X ' + nz(v), Z = v => 'Z ' + nz(v);
+  switch (e.t) {
+    case 'start': return Z(e.z) + '  ' + X(e.x);
+    case 'lz': return 'bis ' + Z(e.z);
+    case 'lx': return 'bis ' + X(e.x);
+    case 'sl': return 'bis ' + Z(e.z) + '  ' + (e.m === 'za' ? nz(e.a) + '°' : X(e.x));
+    case 'arc': return 'bis ' + Z(e.z) + '  ' + X(e.x) + '  R ' + nz(e.r) + (e.k === 'cav' ? ' konkav' : ' konvex');
+    case 'fil': return 'R ' + nz(e.r);
+    case 'cha': return nz(e.c) + ' mm';
+  }
+  return '';
+}
+function picList(G) {
+  const bad = new Set((G.err || []).map(t => +(/^Element (\d+)/.exec(t) || [])[1]).filter(Boolean));
+  $('plist').innerHTML = PIC.map((e, i) => `<li class="${i === SEL ? 'sel' : ''}${bad.has(i + 1) ? ' bad' : ''}">`
+    + `<button type="button" class="prow" data-act="sel" data-i="${i}" aria-pressed="${i === SEL}">${icon(e.t)}<span><b>${i + 1} ${PT[e.t].n}</b><small>${esc(picSum(e))}</small></span></button>`
+    + (i ? `<button type="button" class="pmini" data-act="up" data-i="${i}" aria-label="Element ${i + 1} nach oben"${i < 2 ? ' disabled' : ''}>↑</button><button type="button" class="pmini" data-act="dn" data-i="${i}" aria-label="Element ${i + 1} nach unten"${i === PIC.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="pmini" data-act="del" data-i="${i}" aria-label="Element ${i + 1} löschen">✕</button>` : '<span></span><span></span><span></span>')
+    + '</li>').join('');
+}
+function picEdit(G) {
+  const e = PIC[SEL]; if (!e) { $('pedit').innerHTML = ''; return; }
+  const s = G.info?.[SEL]?.s;
+  let h = `<div class="phead">${icon(e.t)}<b>${SEL + 1} ${PT[e.t].n}</b>${s ? `<span class="u">beginnt bei Z ${nz(s.z)}  X ${nz(2 * s.r)}</span>` : ''}</div><div class="g">`;
+  for (const [k, lab, u] of PT[e.t].f) {
+    if (e.t === 'sl' && ((k === 'x' && e.m === 'za') || (k === 'a' && e.m !== 'za'))) continue;
+    if (Array.isArray(u)) h += `<label class="w">${lab}<select data-k="${k}">${u.map(([v, t]) => `<option value="${v}"${e[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+    else h += `<label>${lab} <span class="u">${u}</span><input type="number" step="any" inputmode="decimal" data-k="${k}" value="${isNum(e[k]) ? e[k] : ''}"></label>`;
+  }
+  h += '</div>';
+  if (e.t === 'fil' || e.t === 'cha') h += '<p class="hint">Wirkt auf die Ecke zwischen dem Element davor und danach. Beide müssen Geraden oder Schrägen sein.</p>';
+  if (e.t === 'arc') h += '<p class="hint">Konvex wölbt sich nach außen (Kante rund), konkav nach innen (Hohlkehle). G2 oder G3 wird aus der Fahrtrichtung bestimmt.</p>';
+  if (e.t === 'start') h += '<p class="hint">Neben der Scheibe beginnen: rechts bei Z größer 0 oder links bei Z kleiner als minus B. Am besten auf der Verlängerung des ersten Elements.</p>';
+  $('pedit').innerHTML = h;
+}
+function picPreview(G) {
+  const svg = $('pprev'), B = parseFloat($('B').value) || 0, P = G.P || [];
+  if (!P.length) { svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 600 60'); return; }
+  const samp = p => { if (p.t === 'L') return [p.a, p.b]; const c = arcCenter(p), R = p.R; let a0 = Math.atan2(p.a.r - c.r, p.a.z - c.z), a1 = Math.atan2(p.b.r - c.r, p.b.z - c.z);
+    if (p.cw) { while (a1 > a0) a1 -= 2 * Math.PI; } else { while (a1 < a0) a1 += 2 * Math.PI; }
+    return Array.from({ length: 25 }, (_, k) => { const a = a0 + (a1 - a0) * k / 24; return { z: c.z + R * Math.cos(a), r: c.r + R * Math.sin(a) }; }); };
+  const pts = P.flatMap(samp), zs = pts.map(q => q.z).concat([0, -B]), rs = pts.map(q => q.r).concat([0]);
+  const z0 = Math.min(...zs), z1 = Math.max(...zs), r0 = Math.min(...rs), r1 = Math.max(...rs);
+  const W = 600, pad = 30, s = (W - 2 * pad) / Math.max(1e-6, z1 - z0), Hr = Math.max(1e-6, r1 - r0), k = Math.min(100, Math.max(1, 150 / (Hr * s)));
+  const H = Hr * s * k + 2 * pad + 24, X = z => pad + (z - z0) * s, Y = r => pad + 24 + (r1 - r) * s * k;
+  const path = p => p.t === 'L' ? `M${X(p.a.z)} ${Y(p.a.r)}L${X(p.b.z)} ${Y(p.b.r)}` : `M${X(p.a.z)} ${Y(p.a.r)}A${p.R * s} ${p.R * s * k} 0 0 ${p.cw ? 0 : 1} ${X(p.b.z)} ${Y(p.b.r)}`;
+  const poly = pts.map(q => X(q.z) + ' ' + Y(q.r)).join('L');
+  let h = `<defs><clipPath id="pclip"><rect x="${X(-B)}" y="0" width="${Math.max(0, X(0) - X(-B))}" height="${H}"/></clipPath></defs>`;
+  h += `<path class="pw" clip-path="url(#pclip)" d="M${X(pts[0].z)} ${H}L${poly}L${X(pts[pts.length - 1].z)} ${H}Z"/>`;
+  h += `<path class="pax" d="M${pad / 2} ${Y(0)}H${W - pad / 2}M${X(0)} 6V${H - 4}M${X(-B)} 6V${H - 4}"/>`;
+  h += `<text class="pt" x="${X(0) + 3}" y="17">Z0</text><text class="pt" x="${X(-B) + 3}" y="17">Z-${de(B, 1)}</text><text class="pt" x="${W - pad / 2}" y="${Y(0) - 4}" text-anchor="end">X0</text>`;
+  if (k > 1.05) h += `<text class="pt" x="${W - pad / 2}" y="${H - 6}" text-anchor="end">X ${de(k, 1)}-fach überhöht</text>`;
+  h += P.map(p => `<path class="${p.el === SEL ? 'pcs' : 'pc'}" d="${path(p)}"/>`).join('');
+  const seen = new Set();
+  for (const p of P) { if (seen.has(p.el)) continue; seen.add(p.el); const m = samp(p)[p.t === 'L' ? 0 : 12], mm = p.t === 'L' ? { z: (p.a.z + p.b.z) / 2, r: (p.a.r + p.b.r) / 2 } : m;
+    h += `<g class="pn${p.el === SEL ? ' on' : ''}" data-i="${p.el}"><circle cx="${X(mm.z)}" cy="${Y(mm.r) - 16}" r="12"/><text x="${X(mm.z)}" y="${Y(mm.r) - 10.5}" text-anchor="middle">${p.el + 1}</text></g>`; }
+  h += `<circle class="pst${SEL === 0 ? ' on' : ''}" cx="${X(P[0].a.z)}" cy="${Y(P[0].a.r)}" r="7"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
+}
+function picRender(full) {
+  const G = picBuild(PIC); picList(G); if (full) picEdit(G); picPreview(G);
+  $('pcode').textContent = G.code || ''; $('pundo').disabled = !UNDO.length;
+  return G;
+}
+function picCommit(full) {
+  $('pic').value = JSON.stringify(PIC); picRender(full);
+  picSelf = true; $('pic').dispatchEvent(new Event('input', { bubbles: true })); picSelf = false;
+}
+const picPush = () => { UNDO.push(JSON.stringify(PIC)); if (UNDO.length > 40) UNDO.shift(); };
+function picLoad(v) {
+  let a = null; try { a = JSON.parse(v || 'null'); } catch (e) {}
+  PIC = Array.isArray(a) && a.length && a[0] && a[0].t === 'start' && a.every(e => e && PT[e.t]) ? a : PIC_DEF.map(e => ({ ...e }));
+  SEL = Math.min(SEL, PIC.length - 1);
+}
+function picAdd(t) {
+  const G = picBuild(PIC), e0 = G.info?.[SEL]?.e || { z: PIC[0].z || 0, r: (PIC[0].x || 0) / 2 }, d = G.dir || -1, x0 = 2 * e0.r;
+  const nu = { lz: { t: 'lz', z: r4(e0.z + 10 * d) }, lx: { t: 'lx', x: r4(x0 - 2) }, sl: { t: 'sl', m: 'xz', z: r4(e0.z + 5 * d), x: r4(x0 - 1), a: 5.7106 },
+    arc: { t: 'arc', z: r4(e0.z + 2 * d), x: r4(x0 - 4), r: 2, k: 'vex' }, fil: { t: 'fil', r: 1 }, cha: { t: 'cha', c: 0.5 } }[t];
+  picPush(); PIC.splice(SEL + 1, 0, nu); SEL++; picCommit(true);
+}
+function picImportText(txt) {
+  const R = picImport(txt);
+  if (R.err.length) { $('cerr').textContent = 'Übernahme nicht möglich:\n' + R.err.slice(0, 6).join('\n'); return false; }
+  picPush(); PIC = R.els; SEL = 0; $('cerr').textContent = ''; return true;
+}
+$('pbar').innerHTML = ['lz', 'lx', 'sl', 'arc', 'fil', 'cha'].map(t => `<button type="button" class="pbtn" data-add="${t}">${icon(t)}<span>${PT[t].n}</span></button>`).join('');
+$('pbar').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) picAdd(b.dataset.add); });
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const i = +b.dataset.i, a = b.dataset.act;
+  if (a === 'sel') { SEL = i; picRender(true); return; }
+  picPush();
+  if (a === 'up' && i > 1) { [PIC[i - 1], PIC[i]] = [PIC[i], PIC[i - 1]]; SEL = i - 1; }
+  else if (a === 'dn' && i < PIC.length - 1) { [PIC[i + 1], PIC[i]] = [PIC[i], PIC[i + 1]]; SEL = i + 1; }
+  else if (a === 'del' && i > 0) { PIC.splice(i, 1); SEL = i - 1; }
+  else { UNDO.pop(); return; }
+  picCommit(true);
+});
+$('pprev').addEventListener('click', e => { const g = e.target.closest('[data-i]'); if (g) { SEL = +g.dataset.i; picRender(true); } });
+$('pedit').addEventListener('input', e => {
+  const t = e.target, k = t.dataset?.k; if (!k) return; e.stopPropagation();
+  PIC[SEL][k] = t.tagName === 'SELECT' ? t.value : (t.value === '' ? null : parseFloat(t.value));
+  picCommit(t.tagName === 'SELECT');
+});
+$('pic').addEventListener('input', () => { if (picSelf) return; picLoad($('pic').value); picRender(true); });
+$('pundo').addEventListener('click', () => { if (!UNDO.length) return; PIC = JSON.parse(UNDO.pop()); SEL = Math.min(SEL, PIC.length - 1); picCommit(true); });
+$('pdef').addEventListener('click', () => { picPush(); PIC = PIC_DEF.map(e => ({ ...e })); SEL = 0; picCommit(true); });
+$('pimp').addEventListener('click', () => { if (picImportText($('contour').value)) picCommit(true); });
+$('toPic').addEventListener('click', () => { if (!picImportText($('contour').value)) return; $('pmode').value = 'pic'; picCommit(true); });
+
 /* ---------- Ausgabe ---------- */
 let sheetText = '';
 function render(o, P, L) {
@@ -626,7 +873,7 @@ function render(o, P, L) {
 /* ---------- Ablauf ---------- */
 function fail(list) { S.P = null; $('checks').innerHTML = list.map(t => `<li class="err">${t}</li>`).join(''); $('code').value = ''; $('stats').innerHTML = ''; for (const c of ['c1', 'c2']) prep($(c)); }
 function run() {
-  const o = read(); S.o = o; F.dataset.tool = o.tool; F.dataset.pmode = o.pmode; $('cerr').textContent = '';
+  const o = read(); S.o = o; F.dataset.tool = o.tool; F.dataset.pmode = o.pmodeRaw; S.lmap = null; $('cerr').textContent = '';
   const need = { D: 'Scheiben-Ø', B: 'Breite', n: 'Drehzahl', vmax: 'max. vc', nmax: 'max. Spindeldrehzahl', fInf: 'Zustellvorschub', rapid: 'Eilgang', udR: 'Ud Schruppen', udF: 'Ud Schlichten', parts: 'Werkstücke', cone: 'Kegelwinkel' };
   if (o.tool === 'single') need.rd = 'Spitzenradius'; else need.bdF = 'wirksame Breite';
   if (o.pmode === 'free') need.aR = 'Abrichtbetrag Schruppen';
@@ -637,7 +884,9 @@ function run() {
   if (o.cone >= 180) bad.push('<b>Kegelwinkel</b> muss unter 180° liegen.');
   if (bad.length) return fail(bad);
   if (o.pmode === 'free') {
-    const pc = parseContour(o.contour);
+    let txt = o.contour;
+    if (o.cin === 'pic') { const G = picRender(false); if (G.err.length) { $('cerr').textContent = G.err.slice(0, 6).join('\n'); return fail(['<b>Kontur unvollständig:</b> ' + esc(G.err[0])]); } txt = G.code; S.lmap = G.lmap; }
+    const pc = parseContour(txt);
     if (pc.err.length) { $('cerr').textContent = pc.err.slice(0, 6).join('\n'); return fail(['<b>Kontur fehlerhaft:</b> ' + esc(pc.err[0])]); }
     S.crc = pc.crc; const P = planFree(o, pc); if (P.error) return fail(['<b>' + esc(P.error) + '</b>']);
     if (!P.passes.length) return fail(['<b>Keine Hübe:</b> Schlicht- oder Leerhübe einstellen.']);

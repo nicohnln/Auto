@@ -23,5 +23,6 @@ Maschinendaten (Scheiben-Ø 500 x 63, 1900 1/min, 50 m/s) sind Vorgaben: mit dem
 ## Abrichten (`abrichten.html`)
 Simulation und Unterprogramm `O5000` zum Abrichten mit stehendem Diamanten (Einkorn oder Fliese).
 - **Standardprofil:** gerade Scheibe mit Radius oder Fase an den Kanten.
-- **Freie Kontur:** Scheibenprofil in G-Code (G0/G1/G2/G3, R oder I/K, G90/G91). Z nach rechts, X nach oben im Durchmesser, X0 = Scheibenumfang, G2 = im Uhrzeigersinn. Diamantradius wird kompensiert, Schrupphübe aus der Konturtiefe berechnet. Ausgabe: `O5000` ruft pro Hub die Kontur `O5001` (inkremental U/W) auf.
+- **Freie Kontur mit Pictogrammen:** Kontur aus Elementen zusammentippen: Startpunkt, Gerade Z, Gerade X, Schräge (Endpunkt oder Winkel), Bogen (Endpunkt, R, konvex/konkav), Rundung und Fase (tangential an die Nachbarelemente). Maßstäbliche Vorschau, Rückgängig, Übernahme aus vorhandenem G-Code.
+- **Freie Kontur in G-Code:** Scheibenprofil in G-Code (G0/G1/G2/G3, R oder I/K, G90/G91). Z nach rechts, X nach oben im Durchmesser, X0 = Scheibenumfang, G2 = im Uhrzeigersinn. Diamantradius wird kompensiert, Schrupphübe aus der Konturtiefe berechnet. Ausgabe: `O5000` ruft pro Hub die Kontur `O5001` (inkremental U/W) auf. Satznummern, `;`, G41/G42/G40 und M-Codes werden akzeptiert.
 - Simulation mit echter Diamantform (Spitzenradius und Kegel): meldet Innenecken und Flanken, die der Diamant nicht erreicht, sowie Restverschleiß, Überdeckungsgrad und Wirkrautiefe.
