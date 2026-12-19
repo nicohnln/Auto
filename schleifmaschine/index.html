@@ -143,7 +143,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
       <label>Schleifspindel AUS<input type="text" id="wheelOff" placeholder="laut Handbuch"></label>
       <label>Werkstückantrieb EIN<input type="text" id="wOn" placeholder="z. B. … S{nw}"></label>
       <label>Werkstückantrieb AUS<input type="text" id="wOff" placeholder="laut Handbuch"></label>
-      <label class="w">Abricht-Unterprogramm<input type="text" id="dressCall" placeholder="M98 P9000"></label>
+      <label class="w">Abricht-Unterprogramm<input type="text" id="dressCall" placeholder="M98 P5000"></label>
     </div>
   </fieldset>
   <p><button type="button" id="reset">Beispielwelle laden</button></p>
@@ -347,7 +347,7 @@ function generate() {
   E.mv(0, { X: xS });
   if (g.wheelOn) E.blk(fill(g.wheelOn, g)); else E.cm('Schleifspindel EIN n=' + g.n + ': Code eintragen');
   if (g.cool) E.blk('M8');
-  const dress = () => { E.cm('Abrichten'); E.blk(g.dressCall || 'M98 P9000'); E.reset(); };
+  const dress = () => { E.cm('Abrichten'); E.blk(g.dressCall || 'M98 P5000'); E.reset(); };
   let lastNw = null, calls = 0;
   const dressC = () => { dress(); calls++; };
   state.steps.forEach((s, i) => {
@@ -410,7 +410,9 @@ function validate() {
       if (s.pR > 3) add('warn', '<b>' + p + 'Einstechvorschub Schruppen</b> über 3 mm/min (Ø) ist hoch.');
     }
   });
-  if (state.steps.some(s => s.t === 'dress' || s.dressFin)) add('info', 'Abrichten ruft <b>' + esc(g.dressCall || 'M98 P9000') + '</b> auf. Im Pictogramm-Betrieb nimmst du dafür das Abricht-Pictogramm der Maschine.');
+  if (/P0*[89]\d{3}\b/.test(g.dressCall || '') && state.steps.some(s => s.t === 'dress' || s.dressFin)) add('err', '<b>Abricht-Unterprogramm im gesperrten Bereich O8000 bis O9999.</b> Fanuc sperrt ihn (Parameter 3202), Studer legt dort eigene Zyklen ab. Nummer unter 8000 nehmen, z. B. M98 P5000.');
+  if (/^\d{1,4}$/.test(String(g.prog || '')) && +g.prog >= 8000) add('err', '<b>O' + esc(String(g.prog)) + ' liegt im gesperrten Bereich O8000 bis O9999.</b> Nummer unter 8000 wählen.');
+  if (state.steps.some(s => s.t === 'dress' || s.dressFin)) add('info', 'Abrichten ruft <b>' + esc(g.dressCall || 'M98 P5000') + '</b> auf. Im Pictogramm-Betrieb nimmst du dafür das Abricht-Pictogramm der Maschine.');
   const miss = ['wheelOn', 'wheelOff', 'wOn', 'wOff'].filter(k => !g[k]);
   if (miss.length) add('info', 'ISO-Programm: Spindel- und Werkstückantrieb-Codes sind nicht eingetragen, dort stehen nur Kommentare. Für das Einrichteblatt spielt das keine Rolle.');
   return { L, fatal };

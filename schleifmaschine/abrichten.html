@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abricht-Simulation Studer Favorit</title>
-<meta name="claude:search" content="Ein Rechner und eine Simulation zum Abrichten und Profilieren der Schleifscheibe einer Studer Favorit CNC mit stehendem Diamanten. Man gibt Scheibe, Diamant, Abrichtbetrag, Überdeckungsgrad und ein Kantenprofil oder eine frei in G-Code programmierte Scheibenkontur ein und sieht, wie der Diamant das verschlissene Scheibenprofil ausrichtet und wie rau die Scheibenoberfläche danach ist. Ausgabe als Einrichteblatt für das Abricht-Pictogramm und als Fanuc-Unterprogramm O9000.">
+<meta name="claude:search" content="Ein Rechner und eine Simulation zum Abrichten und Profilieren der Schleifscheibe einer Studer Favorit CNC mit stehendem Diamanten. Man gibt Scheibe, Diamant, Abrichtbetrag, Überdeckungsgrad und ein Kantenprofil oder eine frei in G-Code programmierte Scheibenkontur ein und sieht, wie der Diamant das verschlissene Scheibenprofil ausrichtet und wie rau die Scheibenoberfläche danach ist. Ausgabe als Einrichteblatt für das Abricht-Pictogramm und als Fanuc-Unterprogramm O5000.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -83,7 +83,7 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
 <body>
 <header>
   <h1><span class="tab">FAVORIT</span> Abrichten</h1>
-  <p>Schleifscheibe mit stehendem Diamanten abrichten, auch frei programmierte Profile: Simulation, Scheibenoberfläche und Unterprogramm O9000.</p>
+  <p>Schleifscheibe mit stehendem Diamanten abrichten, auch frei programmierte Profile: Simulation, Scheibenoberfläche und Unterprogramm O5000.</p>
   <a href="index.html">Zum Schleifprogramm</a>
 </header>
 <main class="app">
@@ -148,7 +148,7 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
     <legend>Einsatz und Ausgabe</legend>
     <div class="g">
       <label>Werkstücke je Abrichtung<input type="number" id="parts" value="20" step="1"></label>
-      <label>Unterprogramm-Nr.<input type="text" id="prog" value="9000" inputmode="numeric"></label>
+      <label>Unterprogramm-Nr.<input type="text" id="prog" value="5000" inputmode="numeric"></label>
       <label>Abrichtnullpunkt<input type="text" id="wcs" value="G55"></label>
       <label>Eilgang <span class="u">mm/min</span><input type="number" id="rapid" value="3000" step="100"></label>
       <label class="ck"><input type="checkbox" id="macro"> Scheiben-Ø in Variable #500 nachführen</label>
@@ -190,7 +190,7 @@ textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Consolas,monosp
 
   <div>
     <h2>Unterprogramm (Fanuc)</h2>
-    <p class="hint" style="margin:0 0 10px">Wird vom Schleifprogramm mit M98 P9000 aufgerufen. Abrichtnullpunkt und Scheibenkorrektur an der Maschine einrichten.</p>
+    <p class="hint" style="margin:0 0 10px">Wird vom Schleifprogramm mit M98 P5000 aufgerufen. Nummern O8000 bis O9999 nicht verwenden: gesperrt und von Studer belegt. Abrichtnullpunkt und Scheibenkorrektur an der Maschine einrichten.</p>
     <div class="ctl" style="margin-bottom:8px"><button type="button" class="pri" id="copy">Kopieren</button><button type="button" id="dl">Herunterladen</button><span class="msg" id="msg" role="status"></span></div>
     <textarea id="code" spellcheck="false" readonly aria-label="Abricht-Unterprogramm"></textarea>
   </div>
@@ -222,7 +222,7 @@ G1 Z-66.0`;
 
 function read() { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => { o[e.id] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? parseFloat(e.value) : e.value.trim(); }); return o; }
 function save() { try { const o = {}; F.querySelectorAll('input,select,textarea').forEach(e => o[e.id] = e.type === 'checkbox' ? e.checked : e.value); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {} if (!$('contour').value.trim()) $('contour').value = EXAMPLE; }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) for (const k in o) { const e = $(k); if (!e) continue; if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k]; } } catch (e) {} if (!$('contour').value.trim()) $('contour').value = EXAMPLE; if ($('prog').value.trim() === '9000') $('prog').value = '5000'; }
 
 /* ---------- Diamant ---------- */
 // Höhe der Diamantflanke über der Spitze bei seitlichem Abstand dz (Spitze rund, dann Kegel)
@@ -419,7 +419,7 @@ function isoTail(o, P, out) {
   out.push('M99');
 }
 function isoStd(o, P) {
-  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000', C = contourStd(o);
+  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '5000', C = contourStd(o);
   const X = t => fmt(-2 * t); let fl = 0; const Fw = f => { if (fl === f) return ''; fl = f; return ' F' + fmtF(f); };
   isoHead(o, out, num, '');
   const safe = -(Math.max(o.eL === 'none' ? 0 : o.sL, o.eR === 'none' ? 0 : o.sR) + o.wear + 0.5);
@@ -434,7 +434,7 @@ function isoStd(o, P) {
   return out.join('\n');
 }
 function isoFree(o, P) {
-  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000', sub = String(Math.min(9999, +num + 1)).padStart(4, '0');
+  const out = [], num = /^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '5000', sub = String(Math.min(9999, +num + 1)).padStart(4, '0');
   const XI = t => Math.round(-2 * t * 10000), ZI = z => Math.round(z * 10000);
   const ref = P.ref, t0 = -ref[0].r, tMin = Math.min(...ref.map(p => -p.r)), lift = 0.5;
   isoHead(o, out, num, ' PROFIL');
@@ -467,6 +467,9 @@ function validate(o, P) {
   const vc = Math.PI * o.D * o.n / 60000, Dn = o.D - 2 * P.depth, nC = vc * 60000 / (Math.PI * Dn);
   if (vc > o.vmax) add('err', '<b>vc = ' + de(vc, 1) + ' m/s über dem Etikett (' + de(o.vmax, 0) + ' m/s).</b> Drehzahl senken auf höchstens ' + Math.floor(o.vmax * 60000 / (Math.PI * o.D)) + ' 1/min.');
   else add('ok', '<b>vc = ' + de(vc, 2) + ' m/s</b> beim Abrichten, nach dem Abrichten bei gleicher Drehzahl ' + de(Math.PI * Dn * o.n / 60000, 2) + ' m/s.');
+  { const pn = /^\d{1,4}$/.test(o.prog) ? +o.prog : 5000, last = o.pmode === 'free' ? pn + 1 : pn;
+    if (!/^\d{1,4}$/.test(o.prog) || pn < 1) add('err', '<b>Unterprogramm-Nr. ungültig.</b> 1 bis 9999, ohne O.');
+    else if (last >= 8000) add('err', '<b>' + (last > pn ? 'O' + pn + ' mit Kontur O' + last : 'O' + pn) + ' liegt im gesperrten Bereich O8000 bis O9999.</b> Fanuc sperrt ihn über Parameter 3202 (NE8/NE9), Studer legt dort eigene Zyklen ab. Einlesen scheitert oder überschreibt einen Maschinenzyklus. Nummer unter 8000 wählen, z. B. 5000.'); }
   if (o.D <= o.Dmin) add('err', '<b>Scheibe hat den Mindest-Ø erreicht.</b> Scheibe wechseln.');
   else if (Dn < o.Dmin) add('err', '<b>Nach dem Abrichten unter Mindest-Ø</b> (' + de(Dn, 2) + ' mm). Scheibe wechseln.');
   if (nC > o.nmax) add('warn', '<b>Für gleiche vc wären ' + de(nC, 0) + ' 1/min nötig</b>, mehr als die Spindel kann (' + o.nmax + ').');
@@ -562,7 +565,7 @@ function draw() {
   g.fillStyle = K.whl; g.beginPath(); g.moveTo(PX(0), h - 40); prof.forEach((v, i) => g.lineTo(PX(i), PY(v))); g.lineTo(PX(N), h - 40); g.closePath(); g.fill();
   for (let k = 0; k * fad <= spanM; k++) { g.strokeStyle = K.red; g.globalAlpha = .5; g.beginPath(); const x = PX(k * fad / spanM * N); g.moveTo(x, PY(rt) - 12); g.lineTo(x, PY(rt) - 4); g.stroke(); g.globalAlpha = 1; }
   g.fillStyle = K.ink; g.font = '600 14px Inter,sans-serif'; g.fillText('Wirkrautiefe theor. ' + de(rt * 1000, 2) + ' µm', 16, 20);
-  g.font = '12px Inter,sans-serif'; g.fillStyle = K.mut; g.fillText('fad = ' + de(fad, 3) + ' mm/U, Ud = ' + de(pp.ud, 1) + ', Ausschnitt ' + de(spanM, 2) + ' mm, Höhe überhöht', 16, h - 10);
+  g.font = '12px Inter,sans-serif'; g.fillStyle = K.mut; g.fillText('fad = ' + de(fad, 3) + ' mm/U, Ud = ' + de(pp.ud, 1) + ', Ausschnitt ' + de(spanM, 2) + ' mm', 16, h - 10);
   readout(p);
 }
 function readout(p) {
@@ -643,7 +646,7 @@ $('copySheet').addEventListener('click', () => copy(sheetText, 'msg1'));
 let DL = null;
 if (window.claude?.use) window.claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 $('dl').addEventListener('click', async () => {
-  const o = read(), name = 'O' + (/^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '9000') + '.nc', data = $('code').value.replace(/\n/g, '\r\n') + '\r\n';
+  const o = read(), name = 'O' + (/^\d{1,4}$/.test(o.prog) ? o.prog.padStart(4, '0') : '5000') + '.nc', data = $('code').value.replace(/\n/g, '\r\n') + '\r\n';
   if (DL) { try { await DL.save({ filename: name, data }); note('msg', name + ' gespeichert.'); } catch (e) { note('msg', 'Speichern abgebrochen. Alternativ Kopieren.'); } return; }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); note('msg', 'Download: ' + name); }
   catch (e) { note('msg', 'Download hier nicht möglich, bitte Kopieren.'); }
