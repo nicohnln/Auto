@@ -248,23 +248,37 @@ function contourStd(o) {
 /* ---------- Freie Kontur: Parser ---------- */
 // Punkte in (z, r): r = X/2 (radial, nach oben positiv), Tiefe t = -r
 function parseContour(txt) {
-  const err = [], pts = []; let cur = null, g = 1, inc = false;
+  const err = [], pts = []; let cur = null, g = 1, inc = false, crc = false, kx = null, kz = null;
   const lines = txt.split(/\r?\n/);
   const push = (p, line) => { const l = pts[pts.length - 1]; if (!l || Math.hypot(l.z - p.z, l.r - p.r) > 1e-7) pts.push({ z: p.z, r: p.r, line }); };
+  const NUM = '[-+]?(?:\\d+\\.?\\d*|\\.\\d+)', WORD = new RegExp('([A-Z])\\s*(' + NUM + ')', 'g');
   lines.forEach((raw, i) => {
-    let s = raw.replace(/\(.*?\)/g, '').replace(/;.*$/, '').trim().toUpperCase();
+    const zl = 'Zeile ' + (i + 1) + ': ';
+    let s = raw.replace(/\(.*?\)/g, '').replace(/;.*$/, '').replace(/[:*]\s*$/, '').trim().toUpperCase();
     if (!s || s === '%' || /^O\d+/.test(s)) return;
     s = s.replace(/^N\d+\s*/, '');
+    if (/^H\d+(\s|$)/.test(s)) { err.push(zl + s.match(/^H\d+/)[0] + ' am Satzanfang: Satznummern beginnen mit N.'); s = s.replace(/^H\d+\s*/, ''); }
     const w = {}, gs = [];
-    for (const m of s.matchAll(/([A-Z])\s*([-+]?(?:\d+\.?\d*|\.\d+))/g)) { if (m[1] === 'G') gs.push(parseFloat(m[2])); else w[m[1]] = parseFloat(m[2]); }
-    const unk = s.replace(/([A-Z])\s*[-+]?(?:\d+\.?\d*|\.\d+)/g, '').trim(); if (unk) err.push('Zeile ' + (i + 1) + ': nicht verstanden: ' + unk);
+    for (const m of s.matchAll(WORD)) { if (m[1] === 'G') gs.push(parseFloat(m[2])); else w[m[1]] = parseFloat(m[2]); }
+    const unk = s.replace(WORD, ' ').trim();
+    if (unk) {
+      const t = unk.split(/\s+/)[0], z2 = /^2([-+]?\d*\.?\d+)$/.exec(t);
+      err.push(zl + 'nicht verstanden: ' + unk + (z2 ? '. Zahl ohne Adressbuchstaben, vermutlich Z statt 2: Z' + z2[1] + '?' : /^[-+.\d]/.test(t) ? '. Zahl ohne Adressbuchstaben.' : ''));
+    }
+    const bad = Object.keys(w).filter(k => !'XZUWRIKFNMSTPLDH'.includes(k));
+    if (bad.length) err.push(zl + 'Adresse ' + bad.join(', ') + ' gibt es an der Favorit nicht (nur X, Z, U, W, R, I, K).');
     if (gs.includes(90)) inc = false; if (gs.includes(91)) inc = true;
+    if (gs.includes(41) || gs.includes(42)) crc = true;
     for (const x of gs) if ([0, 1, 2, 3].includes(x)) g = x;
-    if ([...gs].some(x => ![0, 1, 2, 3, 90, 91, 18, 21, 40].includes(x))) err.push('Zeile ' + (i + 1) + ': nur G0, G1, G2, G3, G90, G91 erlaubt.');
+    const odd = gs.filter(x => ![0, 1, 2, 3, 4, 18, 21, 40, 41, 42, 54, 55, 56, 57, 58, 59, 90, 91, 98, 99].includes(x));
+    if (odd.length) err.push(zl + 'G' + odd.join(', G') + ' wird in der Kontur nicht ausgewertet. Erlaubt sind G0 bis G3, G40 bis G42, G90, G91.');
+    if (gs.includes(4)) return;
     const has = ['X', 'Z', 'U', 'W'].some(k => k in w); if (!has) return;
     if (!cur) {
-      if (!('X' in w) || !('Z' in w)) { err.push('Zeile ' + (i + 1) + ': der erste Satz braucht X und Z (Startpunkt).'); return; }
-      cur = { z: w.Z, r: w.X / 2 }; push(cur, i); return;
+      if (('U' in w) || ('W' in w) || inc) { err.push(zl + 'inkrementale Bewegung vor dem ersten absoluten Punkt. Erst X und Z absolut programmieren.'); return; }
+      if ('X' in w) kx = w.X; if ('Z' in w) kz = w.Z;
+      if (kx === null || kz === null) return;
+      cur = { z: kz, r: kx / 2 }; push(cur, i); return;
     }
     const p = { z: 'Z' in w ? (inc ? cur.z + w.Z : w.Z) : cur.z + (w.W || 0), r: 'X' in w ? (inc ? cur.r + w.X / 2 : w.X / 2) : cur.r + (w.U || 0) / 2 };
     if (g <= 1) { push(p, i); cur = p; return; }
@@ -290,7 +304,7 @@ function parseContour(txt) {
   });
   if (!err.length && pts.length < 2) err.push('Die Kontur braucht mindestens zwei Punkte.');
   if (pts.length > 20000) err.push('Kontur zu fein (über 20000 Punkte).');
-  return { pts, err };
+  return { pts, err, crc };
 }
 
 // Bahn der Diamantspitze: Kontur um rd nach außen versetzt, Bezug = unterster Punkt der Spitze
@@ -484,6 +498,8 @@ function validate(o, P) {
   if (o.nF + o.nS === 0) add('warn', '<b>Kein Schlicht- oder Leerhub:</b> die Scheibe bleibt so rau wie nach dem Schruppen.');
   if (o.tool === 'single' && o.rd > 1) add('warn', '<b>Spitzenradius ' + de(o.rd) + ' mm</b>: Diamant ist stark abgenutzt, drehen oder tauschen.');
   if (o.pmode === 'free') {
+    if (S.crc && o.comp === 'off') add('warn', '<b>G41/G42 in der Kontur, aber Einstellung \u201eBahn der Diamantspitze\u201c.</b> Mit G41/G42 ist die Kontur die Scheibenform: Einstellung auf \u201eScheibenform, Radius wird kompensiert\u201c stellen.');
+    else if (S.crc) add('info', '<b>G41/G42 erkannt:</b> die Kontur wird als Scheibenform gelesen. Den Spitzenradius rechnet das Programm selbst heraus, O' + (/^\d{1,4}$/.test(o.prog) ? +o.prog + 1 : 5001) + ' fährt ohne G41/G42. So hängt nichts vom Schneidenradius im Werkzeugkorrekturspeicher ab.');
     if (o.tool !== 'single') add('warn', '<b>Fliese zum Profilieren:</b> die breite Fliese kann Radien und steile Flanken nicht abbilden. Für freie Konturen Einkorndiamant nehmen.');
     const gam = 90 - o.cone / 2, pts = P.pc.pts, bad = new Set();
     for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (a.z > 0 && b.z > 0 || a.z < -o.B && b.z < -o.B) continue;
@@ -623,7 +639,7 @@ function run() {
   if (o.pmode === 'free') {
     const pc = parseContour(o.contour);
     if (pc.err.length) { $('cerr').textContent = pc.err.slice(0, 6).join('\n'); return fail(['<b>Kontur fehlerhaft:</b> ' + esc(pc.err[0])]); }
-    const P = planFree(o, pc); if (P.error) return fail(['<b>' + esc(P.error) + '</b>']);
+    S.crc = pc.crc; const P = planFree(o, pc); if (P.error) return fail(['<b>' + esc(P.error) + '</b>']);
     if (!P.passes.length) return fail(['<b>Keine Hübe:</b> Schlicht- oder Leerhübe einstellen.']);
     S.P = P; simReset(); advanceTo(P.T); $('code').value = isoFree(o, P);
   } else { S.P = planStd(o); simReset(); advanceTo(S.P.T); $('code').value = isoStd(o, S.P); }
